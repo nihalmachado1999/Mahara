@@ -502,7 +502,7 @@ export default function ItineraryPlanner() {
 
     try {
       if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-        console.warn("⚠️ Supabase env vars missing — showing mock itinerary data.");
+        console.warn("Supabase env vars missing: VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are not set, so generate-itinerary can't be called.");
         setItinerary(null);
         setStatus("error");
         setErrorMsg("Supabase env vars are not configured.");
