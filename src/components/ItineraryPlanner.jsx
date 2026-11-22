@@ -534,6 +534,7 @@ export default function ItineraryPlanner() {
 
       setItinerary(normalized);
       setStatus("success");
+      setSaveState("idle"); // a new trip has not been saved yet
       resetResultView("form");
     } catch (err) {
       console.error("generate-itinerary failed:", err);
