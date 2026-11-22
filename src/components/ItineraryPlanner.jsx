@@ -550,6 +550,10 @@ export default function ItineraryPlanner() {
   // Profile would always "mismatch" the default of 3 days.
   const showDaysMismatch = daysMismatch && resultSource === "form";
 
+  // A trip opened from Profile is already a row in saved_itineraries.
+  // Saving it again would insert a duplicate, so show it as saved.
+  const alreadySaved = resultSource === "saved";
+
   const dayList = status === "success" && itinerary ? itinerary.days : [];
   const useTabs = dayList.length > DAY_TABS_THRESHOLD;
   const shownDayIdx = Math.min(activeDayIdx, Math.max(dayList.length - 1, 0));
@@ -733,7 +737,12 @@ export default function ItineraryPlanner() {
                   Plan another trip
                 </Button>
 
-                {saveState === "needs-login" ? (
+                {alreadySaved ? (
+                  <Button disabled>
+                    <CheckIcon />
+                    Saved
+                  </Button>
+                ) : saveState === "needs-login" ? (
                   <Button to="/login" variant="secondary">
                     Log in to save
                   </Button>
