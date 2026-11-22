@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
+import { hasPendingTrip } from "../lib/pendingTrip";
 
 function IconTrash() {
   return (
@@ -34,6 +35,14 @@ export default function Profile() {
 
       if (!currentUser) {
         navigate("/login");
+        return;
+      }
+
+      // Every login path (email, Google, auto-confirmed sign-up) lands here.
+      // If the user left the planner via "Log in to save", take them back
+      // to their trip instead of showing the profile.
+      if (hasPendingTrip()) {
+        navigate("/plan", { replace: true });
         return;
       }
 

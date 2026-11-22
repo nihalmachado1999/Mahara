@@ -1,6 +1,7 @@
-import { useState, useRef, useEffect, useId } from "react";
+import { useState, useRef, useEffect, useId, useCallback } from "react";
 import { useLocation } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
+import { stashPendingTrip, takePendingTrip } from "../lib/pendingTrip";
 import PlannerForm from "./planner/PlannerForm";
 import PlannerLoading from "./planner/PlannerLoading";
 import DayTabs from "./planner/DayTabs";
@@ -157,10 +158,20 @@ export default function ItineraryPlanner() {
   // toast button created during an earlier render.
   const itineraryRef = useRef(itinerary);
   const undoRef = useRef(undoByDay);
+  const prefsRef = useRef(null);
   useEffect(() => {
     itineraryRef.current = itinerary;
     undoRef.current = undoByDay;
+    prefsRef.current = { days, startDate, budgetTier, interests, pace, familyType };
   });
+
+  // "Log in to save" leaves /plan, which unmounts the planner and loses the
+  // trip. Stash it first; it comes back on the next visit to /plan (Profile
+  // sends the user here right after login). Reads refs so the toast's link,
+  // created in an earlier render, still stashes the latest trip.
+  const stashForLogin = useCallback(() => {
+    stashPendingTrip({ itinerary: itineraryRef.current, prefs: prefsRef.current });
+  }, []);
 
   useEffect(() => () => clearTimeout(changeTimerRef.current), []);
 
@@ -263,13 +274,16 @@ export default function ItineraryPlanner() {
     if (saveState === "saved") {
       showToast({ tone: "success", message: "Saved to your profile." });
     } else if (saveState === "needs-login") {
-      showToast({ message: "Log in to save this trip.", link: { label: "Log in", to: "/login" } });
+      showToast({
+        message: "Log in to save this trip.",
+        link: { label: "Log in", to: "/login", onClick: stashForLogin },
+      });
     } else if (saveState === "error") {
       showToast({ tone: "error", message: saveError || "Couldn't save this itinerary." });
     } else if (saveState === "saving") {
       dismissToast();
     }
-  }, [saveState, saveError, showToast, dismissToast]);
+  }, [saveState, saveError, showToast, dismissToast, stashForLogin]);
 
   // Bring the results into view when something happens there out of sight
   // (loading, result, error, a saved trip opened from Profile).
@@ -287,6 +301,36 @@ export default function ItineraryPlanner() {
       resetResultView("saved");
     }
   }, [location.state]);
+
+  // Coming back from "Log in to save": restore the stashed trip and the form
+  // settings it was planned with, so Replan and Swap send the right
+  // preferences. Runs once on mount. A trip opened from Profile wins and the
+  // stash is left alone. takePendingTrip() clears the stash, so React's
+  // double effect run in development restores it only once.
+  useEffect(() => {
+    if (location.state?.loadedItinerary) return;
+    const pending = takePendingTrip();
+    if (!pending) return;
+
+    const p = pending.prefs || {};
+    if (typeof p.days === "number") {
+      setDays(p.days);
+      requestedDaysRef.current = p.days;
+    }
+    if (p.startDate) setStartDate(p.startDate);
+    if (p.budgetTier) setBudgetTier(p.budgetTier);
+    if (Array.isArray(p.interests)) setInterests(p.interests);
+    if (p.pace) setPace(p.pace);
+    if (p.familyType) setFamilyType(p.familyType);
+
+    setItinerary(pending.itinerary);
+    setStatus("success");
+    setSaveState("idle");
+    resetResultView("form");
+    showToast({ message: "Your trip is back. Save it to keep it in your profile." });
+    // Mount only: location.state is read once to see whether Profile sent a trip.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handleSaveItinerary() {
     setSaveState("saving");
@@ -743,7 +787,7 @@ export default function ItineraryPlanner() {
                     Saved
                   </Button>
                 ) : saveState === "needs-login" ? (
-                  <Button to="/login" variant="secondary">
+                  <Button to="/login" variant="secondary" onClick={stashForLogin}>
                     Log in to save
                   </Button>
                 ) : (

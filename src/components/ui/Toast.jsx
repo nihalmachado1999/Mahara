@@ -5,8 +5,10 @@ import { Link } from "react-router-dom";
    Toast — one small status message at a time.
 
      const { toast, showToast, dismissToast } = useToast();   // ./useToast
-     showToast({ message, tone, action: { label, onClick }, link: { label, to } });
+     showToast({ message, tone, action: { label, onClick }, link: { label, to, onClick } });
      <Toast toast={toast} onDismiss={dismissToast} />
+
+   link.onClick is optional and runs just before the link navigates.
 
    tone: "neutral" | "success" | "error"
    Errors stay until dismissed. Everything else auto-dismisses, and
@@ -56,7 +58,14 @@ function ToastCard({ toast, onDismiss }) {
         </button>
       )}
       {toast.link && (
-        <Link to={toast.link.to} className="ui-toast__action" onClick={onDismiss}>
+        <Link
+          to={toast.link.to}
+          className="ui-toast__action"
+          onClick={() => {
+            toast.link.onClick?.();
+            onDismiss();
+          }}
+        >
           {toast.link.label}
         </Link>
       )}
