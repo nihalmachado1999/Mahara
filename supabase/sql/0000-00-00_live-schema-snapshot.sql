@@ -10,8 +10,8 @@
 -- - check_rate_limit is SECURITY INVOKER and anon/authenticated have no
 --   SELECT/INSERT/UPDATE on rate_limits, so calling it through the API
 --   fails. The edge functions call it as service_role, which has them.
--- - chat_logs, knowledge_base and match_documents are not used anywhere
---   in Mahara's code. Owner to confirm which project they belong to.
+-- - chat_logs, knowledge_base and match_documents are for Nihal's planned
+--   AI chatbot (not built yet; nothing in the app uses them).
 -- - rls_auto_enable is an event trigger that turns RLS on for new tables
 --   in public. Event trigger functions can't be called through the API.
 

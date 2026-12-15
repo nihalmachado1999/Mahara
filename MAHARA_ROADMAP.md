@@ -32,7 +32,7 @@ Build in this order. Don't start a later item to avoid an earlier one.
 
 | # | Feature | What it means | Status |
 | --- | --- | --- | --- |
-| 1 | `local_businesses` table | Postgres table of real, independent Bahraini businesses. RLS: the public can read only rows that are verified and active. Explicit GRANTs. A 4-step verification script proves the security works. Needs 8–10 businesses to start. | **Table exists in the live database** (found in the 15 Dec export; its shape is in `supabase/sql/0000-00-00_live-schema-snapshot.sql`). Read policy for verified + active rows is in place. Visitors had write privileges at the grant level: fix is `supabase/sql/2026-12-15_tighten-local-businesses-grants.sql`. **Unknown: how many real, verified businesses are in it.** Not used by any code yet. |
+| 1 | `local_businesses` table | Postgres table of real, independent Bahraini businesses. RLS: the public can read only rows that are verified and active. Explicit GRANTs. A 4-step verification script proves the security works. Needs 8–10 businesses to start. | **Table exists in the live database** (found in the 15 Dec export; its shape is in `supabase/sql/0000-00-00_live-schema-snapshot.sql`). Read policy for verified + active rows is in place. Visitors' write privileges removed 15 Dec (`supabase/sql/2026-12-15_tighten-local-businesses-grants.sql`, run). **The table is empty: 0 rows (checked 15 Dec).** Not used by any code yet. **Next step is not code: the list of 8–10 real businesses.** |
 | 2 | Spotlight in itineraries | `generate-itinerary`, `replan-day` and `swap-activity` include verified businesses where they fit, plus a visible "X of Y BD supports independent Bahraini businesses" total, computed on the server. | Waits on 1 |
 | 3 | "Explore Bahrain" checklist (residents) | Residents tick off places around Bahrain they've been to. | Not started |
 | 4 | Suggest a business + local tips (residents) | Residents suggest a business for the spotlight, credited as "Suggested by a local" once verified. Residents can add short tips to existing spotlight entries. Recognition stays understated. | Waits on 1 |
@@ -83,13 +83,11 @@ mean a page that promises something nobody has agreed to.
       and visitors can't call it usefully.
 - [x] **Back up the live SQL.** Snapshot taken 15 Dec 2026 in
       `supabase/sql/0000-00-00_live-schema-snapshot.sql`.
-- [ ] **Run `2026-12-15_tighten-local-businesses-grants.sql`** in the SQL
-      Editor.
-- [ ] **Two tables Mahara doesn't use:** `chat_logs` and `knowledge_base`
-      (plus the `match_documents` function) live in the same database, and
-      no Mahara code touches them. Decide which project they belong to. If
-      it's a dead experiment, drop them; if it's another app, it probably
-      deserves its own Supabase project.
+- [x] **Run `2026-12-15_tighten-local-businesses-grants.sql`** (done 15 Dec).
+- [ ] **Vercel environment variables.** Previews show a blank cream page
+      ("supabaseUrl is required." in the console) until
+      `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set in Vercel
+      for Preview and Production, followed by a redeploy.
 
 ## 4. Design polish (after the roadmap is further along)
 
@@ -111,6 +109,15 @@ Full detail in `DESIGN_UPSCALE_PLAN.md`:
   text-to-speech for now).
 - **Automatic replanning** when the weather or schedule drifts (manual
   Replan button for now).
+- **AI chatbot** (Nihal's plan: build and train it in Google Colab, with
+  an ablation study). Its tables already exist in the live database:
+  `chat_logs`, `knowledge_base` (pgvector, 1536-dimension embeddings) and
+  the `match_documents` function. Nothing in the app uses them yet. When
+  it's built: `authenticated` has no INSERT/SELECT grant on `chat_logs`
+  and `anon` has no SELECT on `knowledge_base`, so browser calls will fail
+  with "permission denied" until grants match the policies. Not on the
+  build order: add it there before starting, and decide where it goes
+  relative to items 1–8.
 - **Engineering:** no automated tests in the repo; the JS bundle is 635 kB
   with no code splitting.
 
