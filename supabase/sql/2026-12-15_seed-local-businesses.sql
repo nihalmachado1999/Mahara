@@ -1,6 +1,6 @@
 -- 2026-12-15_seed-local-businesses.sql
 --
--- What it does: adds the first 9 real businesses to local_businesses.
+-- What it does: adds the first 12 real businesses to local_businesses.
 --
 -- Where they come from: the rows marked "Researched" in the Leads sheet
 --   https://claude.ai/artifact/PEpeHzziNoMb62WyU8mbDg
@@ -16,9 +16,11 @@
 -- READ BEFORE YOU RUN:
 -- - story, why_visit and hours_note are drafts written from those sources.
 --   Change any wording you want, here or later with an UPDATE.
--- - TODO (Nihal): typical_spend_bd, latitude and longitude are NULL on
---   purpose. No source gave a spend figure or exact coordinates, and we
---   don't guess them.
+-- - TODO (Nihal): typical_spend_bd is NULL on purpose for all 12: no
+--   source gave a spend figure, and we don't guess. Coordinates are set only
+--   for Emmawash, from the map pin Nihal sent; the rest are NULL.
+-- - Danet Altawawish, Emmawash and Apple Restaurant were added after Nihal
+--   confirmed them (map pins, "still open") on 15 Dec.
 -- - Rows go in with verified = true, so the public read policy
 --   ("verified AND active") lets visitors see them. Nothing in the app
 --   reads this table yet (roadmap item 2 does that).
@@ -30,14 +32,16 @@
 begin;
 
 insert into public.local_businesses
-  (name, category, area, address, story, why_visit, hours_note, verified, verified_at)
-select v.name, v.category, v.area, v.address, v.story, v.why_visit, v.hours_note, true, now()
+  (name, category, area, address, latitude, longitude, story, why_visit, hours_note, verified, verified_at)
+select v.name, v.category, v.area, v.address, v.latitude, v.longitude, v.story, v.why_visit, v.hours_note, true, now()
 from (values
   (
     'Haji''s Cafe (Haji Gahwa)',
     'food',
     'Manama Souq',
     '150 Government Road, Manama',
+    null::double precision,
+    null::double precision,
     'The Haji family has run this breakfast café in Manama Souq since 1950, and the third generation runs it now. Its bread comes out of a brick oven at the back.',
     'A full Bahraini breakfast: eggs with tomato, liver, balaleet and fresh tanoor bread, with karak tea.',
     'Daily, 6am to 8pm'
@@ -47,6 +51,8 @@ from (values
     'food',
     'Manama Souq',
     'Bab Al Bahrain Avenue, Manama',
+    null::double precision,
+    null::double precision,
     'A tiny counter near Bab Al Bahrain that has sold potato snacks and samosas for more than 60 years. A cook from Pakistan who made Manama his home started it, and it has no branches.',
     'Potatoes with spicy chickpea sauce, and samosas, for very little money. Small and busy, so expect to stand.',
     'Daily, 8:30am to 12:30pm and 4pm to 9:30pm'
@@ -56,6 +62,8 @@ from (values
     'food',
     'Manama Souq',
     'Near Bab Al Bahrain, Manama',
+    null::double precision,
+    null::double precision,
     'A Manama Souq café for about 60 years. When it had to leave its old building, regulars campaigned to save it, and it reopened near Bab Al Bahrain.',
     'Tea and its well-known bowls of chickpeas with salt and vinegar.',
     null
@@ -65,6 +73,8 @@ from (values
     'food',
     'Muharraq',
     'Shaikh Hamad Avenue, Muharraq',
+    null::double precision,
+    null::double precision,
     'The Showaiter family has made halwa in Muharraq since around 1850 and opened its first shop there in 1920. The fifth generation runs it today.',
     'Fresh Bahraini halwa in an old shop with a wooden counter and Art Deco lamps.',
     null
@@ -74,6 +84,8 @@ from (values
     'food',
     'Muharraq',
     'Road 1531, Muharraq',
+    null::double precision,
+    null::double precision,
     'Open since 1920 and best known for its mango ice cream. The Muharraq branch serves Bahraini breakfast and dishes by the sea.',
     'Mango ice cream and a sea view in Muharraq.',
     'Daily, 7am to 11pm'
@@ -83,6 +95,8 @@ from (values
     'craft',
     'A''ali',
     'A''ali pottery district',
+    null::double precision,
+    null::double precision,
     'A family pottery workshop in A''ali, the village known for its potters. They make modern pieces with the old methods, including the water jars Bahraini homes once used.',
     'Watch the potters at the wheel, then try the wheel or paint a piece yourself.',
     'Message them before you go.'
@@ -92,6 +106,8 @@ from (values
     'shopping',
     'Manama',
     'Moda Mall, Manama',
+    null::double precision,
+    null::double precision,
     'The Al Mahmood family has traded Bahrain''s natural pearls for generations and opened its first showroom in 1982. It works only with natural pearls from Bahrain.',
     'Jewellery made only with natural Bahraini pearls. Luxury prices.',
     null
@@ -101,6 +117,8 @@ from (values
     'shopping',
     'Seef',
     'Building 2210, Road 2827, Block 428, Seef',
+    null::double precision,
+    null::double precision,
     'A pearl-trading family business now in its sixth generation, still buying pearls straight from Gulf divers.',
     'Natural pearl jewellery, plus cufflinks and leather bags set with pearls. Luxury prices.',
     null
@@ -110,18 +128,54 @@ from (values
     'food',
     'Gudaibiya',
     'Qudaibiya Avenue, near Dasman Centre',
+    null::double precision,
+    null::double precision,
     'A busy Turkish and Arabic restaurant on Gudaibiya''s street of grills and shawarma stands, near Dasman Centre.',
     'Fresh bread, hummus and grills at low prices. Parking is hard, so walk or come by bus.',
     'From 7:30am daily; closing times differ between listings.'
+  ),
+  (
+    'Danet Altawawish',
+    'food',
+    'Manama Souq',
+    'Near Manama Souq, Manama',
+    null::double precision,
+    null::double precision,
+    'A traditional Bahraini restaurant and café by Manama Souq, its walls hung with old photos and antiques.',
+    'Bahraini breakfast and grills at fair prices. Reviewers single out the kebabs and the mahyawa with cheese bread.',
+    'Opens 7am daily.'
+  ),
+  (
+    'Emmawash',
+    'food',
+    'Abu Saiba',
+    'Budaiya Highway, Abu Saiba (second branch in Hamala)',
+    26.2185846,
+    50.5103032,
+    'A no-frills Bahraini breakfast restaurant. Its main branch is on Budaiya Highway in Abu Saiba, with a second in Hamala.',
+    'Bahraini breakfast staples: chicken liver, kheema, lentils and fresh bread, plus balaleet and potato with egg.',
+    'Mornings, from about 6am to 1pm.'
+  ),
+  (
+    'Apple Restaurant',
+    'food',
+    'Manama',
+    'King Abdulaziz Street, Manama',
+    null::double precision,
+    null::double precision,
+    'A Manama restaurant on King Abdulaziz Street that regulars have come back to for years, best known for its shawarma and roosi.',
+    'Shawarma and roosi, the two things it is known for.',
+    'Listed as open 10am to midnight.'
   )
-) as v(name, category, area, address, story, why_visit, hours_note)
+) as v(name, category, area, address, latitude, longitude, story, why_visit, hours_note)
 where not exists (
   select 1 from public.local_businesses b where lower(b.name) = lower(v.name)
 );
 
 commit;
 
--- Check: 9 rows on the first run, still 9 if you run the file again.
+-- Check: 12 rows on the first run, still 12 if you run the file again.
+-- If you already ran the 9-row version, this adds only the 3 new ones.
 select name, category, area, verified, active
 from public.local_businesses
 order by category, name;
