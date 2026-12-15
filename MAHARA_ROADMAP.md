@@ -21,8 +21,18 @@ businesses**, seen through two lenses:
 - **Residents** help build and curate the list, and get quiet, credited
   recognition for it. No points, streaks or badges.
 
-Every business in the table is real and personally vouched for by Nihal.
+Every business in the table is real, and either visited by Nihal or
+researched against 2025–26 sources and reviews. The Leads sheet
+(https://claude.ai/artifact/PEpeHzziNoMb62WyU8mbDg) records which, with the
+evidence. A researched lead must pass four checks: a 2025–26 source shows
+it open; one owner family, or one site with no sign of a chain, and not
+government-run; an address visitors can find; reviews or press that agree.
+Research is not a visit, so the sheet says what was checked.
 Nobody (human or AI) invents a business, a review, a price or a fact.
+
+Government-run places (the BACA weaving houses, festivals such as
+Muharraq Nights) and natural sites (Buhair Valley) are not businesses: they
+belong on the Destinations and Events pages, not in this table.
 
 ---
 
@@ -32,7 +42,7 @@ Build in this order. Don't start a later item to avoid an earlier one.
 
 | # | Feature | What it means | Status |
 | --- | --- | --- | --- |
-| 1 | `local_businesses` table | Postgres table of real, independent Bahraini businesses. RLS: the public can read only rows that are verified and active. Explicit GRANTs. A 4-step verification script proves the security works. Needs 8–10 businesses to start. | **Table exists in the live database** (found in the 15 Dec export; its shape is in `supabase/sql/0000-00-00_live-schema-snapshot.sql`). Read policy for verified + active rows is in place. Visitors' write privileges removed 15 Dec (`supabase/sql/2026-12-15_tighten-local-businesses-grants.sql`, run). **The table is empty: 0 rows (checked 15 Dec).** Not used by any code yet. **Next step is not code: the list of 8–10 real businesses.** |
+| 1 | `local_businesses` table | Postgres table of real, independent Bahraini businesses. RLS: the public can read only rows that are verified and active. Explicit GRANTs. A 4-step verification script proves the security works. Needs 8–10 businesses to start. | **Table exists in the live database** (found in the 15 Dec export; its shape is in `supabase/sql/0000-00-00_live-schema-snapshot.sql`). Read policy for verified + active rows is in place. Visitors' write privileges removed 15 Dec (`supabase/sql/2026-12-15_tighten-local-businesses-grants.sql`, run). **9 businesses researched on 15 Dec** (Leads sheet, rows marked Researched). Seed file `supabase/sql/2026-12-15_seed-local-businesses.sql` is **written, not run yet**: read its draft stories, then run it. `typical_spend_bd` and coordinates are NULL for all 9 (TODO: Nihal), so item 2 must cope with a missing spend. Not used by any code yet. |
 | 2 | Spotlight in itineraries | `generate-itinerary`, `replan-day` and `swap-activity` include verified businesses where they fit, plus a visible "X of Y BD supports independent Bahraini businesses" total, computed on the server. | Waits on 1 |
 | 3 | "Explore Bahrain" checklist (residents) | Residents tick off places around Bahrain they've been to. | Not started |
 | 4 | Suggest a business + local tips (residents) | Residents suggest a business for the spotlight, credited as "Suggested by a local" once verified. Residents can add short tips to existing spotlight entries. Recognition stays understated. | Waits on 1 |
@@ -63,10 +73,10 @@ mean a page that promises something nobody has agreed to.
       of the Supabase organization, at about 2 emails an hour. Sign-up
       confirmation and password reset won't reach anyone else. Before the
       pitch: set up custom SMTP (a free email provider) in Supabase, or turn
-      off "Confirm email" until then. Also set Supabase's Site URL to the
-      production URL so email links stop pointing at the wrong site.
-- [ ] **Merge the working branch into `main`** once it passes. Production
-      builds from `main`.
+      off "Confirm email" until then. Site URL and redirect URLs point at
+      `https://visit-bahrain.vercel.app` (done 15 Dec).
+- [x] **Merge the working branch into `main`** (PR #2, 15 Dec). Production
+      builds from `main` and is live.
 - [ ] **Hero video.** The code is ready (15 Dec): put your own footage at
       `public/videos/bahrain-hero.mp4` and it plays, no code change. Until
       then the hero shows the sunset gradient. Keep it a short muted loop:
