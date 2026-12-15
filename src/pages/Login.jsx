@@ -306,7 +306,7 @@ useEffect(() => {
       <div className="w-full md:w-2/5 flex flex-col justify-center px-6 sm:px-10 py-10 md:py-0" style={{ background: "#FAF6EF" }}>
         <div style={{ maxWidth: "380px", width: "100%", margin: "0 auto" }}>
           <a href="/" className="font-cormorant italic text-xl mb-8 inline-block" style={{ color: "#1A1410" }}>
-            Bah<span style={{ color: "#9B1B30" }}>rain</span>
+            Mah<span style={{ color: "#9B1B30" }}>ara</span>
           </a>
 
           {showTabs && (
