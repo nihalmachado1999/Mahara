@@ -59,7 +59,7 @@ export default function Home() {
     <div>
       <style>{`
         .hero { position: relative; height: 86vh; min-height: 560px; }
-        .hero__photo { position:absolute; inset:0; }
+        .hero .hero__photo { position:absolute; inset:0; } /* .hero prefix: must beat the later .photo rule, which made this box 0px tall */
         .hero__video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
         .hero__photo-fallback { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-1; }
         .hero__overlay { position:absolute; inset:0; z-index:1; background: linear-gradient(0deg, rgba(26,20,16,.55) 0%, rgba(26,20,16,.05) 45%, transparent 70%); }
@@ -186,11 +186,11 @@ export default function Home() {
             ref={videoRef}
             className="hero__video"
             autoPlay muted loop playsInline preload="auto"
-            poster="https://images.pexels.com/videos/27287040/architecture-background-building-city-27287040.jpeg?auto=compress&cs=tinysrgb&w=1920&h=1080"
           >
-            <source src="https://videos.pexels.com/video-files/27287040/27287040-hd_1920_1080_24fps.mp4" type="video/mp4" />
+            {/* Own footage. Until public/videos/bahrain-hero.mp4 exists, the
+                .scene-hero gradient behind the video shows instead. */}
+            <source src="/videos/bahrain-hero.mp4" type="video/mp4" />
           </video>
-          <span className="photo-credit">Video by Engin Akyurt · Pexels</span>
         </div>
 
         <div className="hero__vid-ctrl">
