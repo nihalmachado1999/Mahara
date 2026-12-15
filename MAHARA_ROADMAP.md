@@ -55,10 +55,10 @@ mean a page that promises something nobody has agreed to.
 
 ## 3. Before the pitch (not features, but the app isn't ready without them)
 
-- [ ] **Test everything against the real backend.** Use the 11-step
-      checklist in `PROJECT_HANDOFF.md` section 7, on the Vercel preview.
-      15 Dec: the planner works against the real backend on the preview.
-      Login and saving not tested yet (the sign-up email never arrived).
+- [x] **Test everything against the real backend** (15 Dec, Vercel
+      preview): planner, swap, replan, undo, login, saving and the Profile
+      list all work. Still to test after production is live: sign-up email,
+      password reset, Google sign-in.
 - [ ] **Auth emails.** Supabase's built-in email only delivers to members
       of the Supabase organization, at about 2 emails an hour. Sign-up
       confirmation and password reset won't reach anyone else. Before the
@@ -95,10 +95,10 @@ mean a page that promises something nobody has agreed to.
 - [x] **Back up the live SQL.** Snapshot taken 15 Dec 2026 in
       `supabase/sql/0000-00-00_live-schema-snapshot.sql`.
 - [x] **Run `2026-12-15_tighten-local-businesses-grants.sql`** (done 15 Dec).
-- [ ] **Vercel environment variables.** Previews show a blank cream page
-      ("supabaseUrl is required." in the console) until
-      `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set in Vercel
-      for Preview and Production, followed by a redeploy.
+- [x] **Vercel environment variables** (15 Dec). `VITE_SUPABASE_URL` and
+      `VITE_SUPABASE_ANON_KEY` are set as Config for all environments.
+      Without them a build shows a blank cream page ("supabaseUrl is
+      required." in the console).
 
 ## 4. Design polish (after the roadmap is further along)
 
