@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from "react";
    component (keeps React fast refresh working).
 
      const { toast, showToast, dismissToast } = useToast();
-     showToast({ message, tone, action: { label, onClick }, link: { label, to } });
+     showToast({ message, tone, action: { label, onClick }, link: { label, to, onClick } });
 
    tone: "neutral" | "success" | "error". Errors stay until dismissed. */
 

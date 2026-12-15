@@ -24,6 +24,7 @@ numbers below (§1–§8) refer to it.
 | Phase 1 — remaining adoption | **not started** — see list below | |
 | Phase 2 | not started (except items closed by the commits above) | |
 | Phase 4 | not started | |
+| §6 product bugs #1, #2, #3, #6 | fixed Nov 22 (one commit each); #4, #5 parked | |
 
 Remaining Phase 1 adoption, in this order:
 
@@ -935,21 +936,25 @@ npm run build
 
 ## 6. Known product bugs found during the audit
 
-Not design work, not fixed, and in protected flows. Listed so they are not
-lost.
+Not design work, and in protected flows. Listed so they are not lost.
+**#1, #2, #3 and #6 were fixed on Nov 22, 2026** (one commit each, owner
+approved). **#4 and #5 are parked on purpose.** Together they are one
+feature ("saved trips stay in sync") that isn't on the roadmap yet.
 
-1. **A regenerated trip can show as "Saved".** `handleSubmit` never resets
-   `saveState`. Generate, save, generate again: the new unsaved trip shows
-   the saved state. One-line fix: `setSaveState("idle")` where
-   `handleSubmit` sets the new itinerary.
-2. **"Log in to save" destroys the trip.** The itinerary lives only in
-   component state. Going to `/login` unmounts the planner; after login the
-   user lands on `/profile` with nothing to save.
-3. **Viewing a saved trip then pressing Save inserts a duplicate row.**
-4. **Replanning a saved trip sends the wrong preferences.** The payload
+1. **FIXED.** ~~A regenerated trip can show as "Saved".~~ `handleSubmit`
+   now resets `saveState` to `"idle"` when it sets a new itinerary.
+2. **FIXED.** ~~"Log in to save" destroys the trip.~~ The trip and form
+   settings are stashed in localStorage (`src/lib/pendingTrip.js`, 1 hour
+   expiry) when the user follows either "Log in" link. `Profile.jsx` sends
+   a freshly logged-in user with a stash back to `/plan`, and the planner
+   restores the trip on mount.
+3. **FIXED.** ~~Viewing a saved trip then pressing Save inserts a
+   duplicate row.~~ A trip with `resultSource === "saved"` shows a
+   disabled "Saved" button.
+4. **PARKED.** **Replanning a saved trip sends the wrong preferences.** The payload
    uses the form's current budget, interests, pace and traveller type; a
    saved trip does not store the ones it was built with, so a loaded trip
    is replanned with the form defaults and no interests.
-5. **Edits after saving are never persisted.** Ticks, swaps and replans
+5. **PARKED.** **Edits after saving are never persisted.** Ticks, swaps and replans
    made after "Saved" only exist until the page is left.
-6. **`console.warn` in `handleSubmit` says mock data is shown.** None is.
+6. **FIXED.** ~~`console.warn` in `handleSubmit` says mock data is shown.~~ It now names the missing env vars.

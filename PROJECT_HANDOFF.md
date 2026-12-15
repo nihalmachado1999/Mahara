@@ -16,7 +16,8 @@ walk of the Pearling Path, and build an AI-generated day-by-day itinerary
 that they can tick off, adjust and save to an account.
 
 - Repository: `nihalmachado1999/Mahara` (GitHub)
-- Working branch: `claude/mahara-ui-ux-upgrade-6iblhx` (not merged; no PR yet)
+- Working branch: `claude/mahara-ui-ux-upgrade-6iblhx` (not merged into `main`)
+- Bug-fix branch: `claude/planner-bugfixes`, built on top of the working branch (four planner bug fixes, CLAUDE.md, `supabase/sql/`). Merge it into the working branch first.
 - Supabase project: `bqcjxzvvoopikpesevhd` (Frankfurt, free tier, Nano)
 - Not deployed anywhere yet.
 
@@ -82,8 +83,10 @@ instructions).
 
 ### Database objects the code relies on
 
-These were created by hand in the Supabase dashboard. **There are no
-migration files in the repo**, so they are not version-controlled:
+These were created by hand in the Supabase dashboard. Their SQL is **not
+in the repo yet**. `supabase/sql/` exists for it: run
+`supabase/sql/export-live-schema.sql` in the SQL Editor and save the result
+there (see `supabase/sql/README.md`):
 
 - Table `saved_itineraries` (`id`, `user_id`, `itinerary` JSON, `created_at`). Needs Row Level Security so users only see their own rows.
 - Function `check_rate_limit(p_key, p_limit, p_window_seconds)` used by the edge functions. If it is missing, rate limiting silently turns off.
@@ -116,7 +119,13 @@ run `npm run build` before every commit.
 | `d378d5a` | Shared `SectionHead` — Home's five section headings |
 | `16d0e17` | Shared `FormField` / `FieldGroup` (labels, hints and errors wired for screen readers) |
 | `5a5146f` | Plan updated with status |
-| (this commit) | `vercel.json` for deployment, and this handoff file |
+| `db7a1a1` | `vercel.json` for deployment, and this handoff file |
+| `746b29c` | Bug fix: a new trip no longer shows as "Saved" (bug 1 below) |
+| `bfc85ba` | Bug fix: console warning no longer mentions mock data (bug 6) |
+| `09dcba8` | Bug fix: a trip opened from Profile shows "Saved" instead of saving a duplicate (bug 4) |
+| `7daf13a` | Bug fix: "Log in to save" keeps the trip; after login the user returns to `/plan` with it (bug 2) |
+| `e978278` | `DESIGN_UPSCALE_PLAN.md` marks the fixed bugs |
+| `4422523` | `CLAUDE.md` for Claude Code; removed the Antigravity rules copy; `dev-dist/` untracked; `supabase/sql/` with a read-only schema export query |
 
 Planner rebuild (`e6a57da`):
 
@@ -141,14 +150,18 @@ functions, login and database have never been tested with this code.**
 
 ## 6. What is pending
 
-### Bugs (not fixed — they are in code the owner froze)
+### Bugs
 
-1. **Wrong "Saved" status**: save a trip, then generate a new one from the form; the new unsaved trip shows "Saved". One-line fix: reset `saveState` to `idle` when a new itinerary arrives.
-2. **"Log in to save" loses the trip**: the trip lives only in page memory; after logging in the user lands on Profile with nothing.
-3. **Replanning a saved trip sends wrong preferences**: saved trips don't store budget/interests/pace, so the form defaults (no interests) are sent.
-4. **Saving a trip opened from Profile inserts a duplicate row.**
-5. **Edits after saving are lost**: ticks, swaps and replans are never written back.
-6. A console warning in the planner says "showing mock itinerary data"; none is shown.
+1, 2, 4 and 6 are fixed on `claude/planner-bugfixes` (owner approved, one
+commit each). 3 and 5 are parked: together they are one feature ("saved trips
+stay in sync") that isn't on the roadmap yet.
+
+1. **FIXED.** **Wrong "Saved" status**: save a trip, then generate a new one from the form; the new unsaved trip shows "Saved". One-line fix: reset `saveState` to `idle` when a new itinerary arrives.
+2. **FIXED.** **"Log in to save" loses the trip**: the trip lives only in page memory; after logging in the user lands on Profile with nothing.
+3. **PARKED.** **Replanning a saved trip sends wrong preferences**: saved trips don't store budget/interests/pace, so the form defaults (no interests) are sent.
+4. **FIXED.** **Saving a trip opened from Profile inserts a duplicate row.**
+5. **PARKED.** **Edits after saving are lost**: ticks, swaps and replans are never written back.
+6. **FIXED.** A console warning in the planner says "showing mock itinerary data"; none is shown.
 
 ### Owner decisions
 
@@ -182,7 +195,7 @@ closed; no sideways scroll at 375px on every page.
 
 ### Engineering gaps
 
-- No migrations in the repo for `saved_itineraries`, its security policies, or `check_rate_limit`.
+- The live SQL for `saved_itineraries`, its policies and `check_rate_limit` isn't in `supabase/sql/` yet (export query is there). Check in the export whether `check_rate_limit` can be executed by `PUBLIC` or `anon`; `supabase/sql/README.md` has the fix.
 - No automated tests in the repo.
 - JS bundle is 635 kB (no code splitting).
 - Supabase GitHub integration is not connected (optional).
@@ -202,7 +215,7 @@ closed; no sideways scroll at 375px on every page.
 1. vercel.com → Add New → Project → import `nihalmachado1999/Mahara`.
 2. Framework: Vite (auto-detected). Build command `npm run build`, output `dist`.
 3. Environment variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (all environments).
-4. To test the redesign before merging, open the preview deployment for branch `claude/mahara-ui-ux-upgrade-6iblhx` (Vercel builds every branch). Production builds from `main`, which does not have these changes and did not build before the Nav fix.
+4. To test the redesign before merging, open the preview deployment for branch `claude/mahara-ui-ux-upgrade-6iblhx` (Vercel builds every branch), after `claude/planner-bugfixes` has been merged into it. Production builds from `main`, which does not have these changes and did not build before the Nav fix.
 5. `vercel.json` in the repo makes refreshing `/plan`, `/login` etc. work.
 
 ### Test checklist (on the deployed site)
@@ -212,8 +225,8 @@ closed; no sideways scroll at 375px on every page.
 3. Generate a 5-day trip: day tabs that stick while scrolling.
 4. Swap a stop: it flashes, the total changes; Undo restores stop and total.
 5. Tick one stop, replan the day: ticked stop stays, the rest change, a change note shows; Undo restores all.
-6. Save while logged out: pop-up with "Log in" link. Log in, generate, save: pop-up "Saved", row appears in `saved_itineraries`.
-7. Profile → View: the trip opens on `/plan`.
+6. Logged out: generate a trip, tick one stop, press Save, then "Log in to save", then log in. You land back on `/plan` with the same trip, the tick still on, and a "Your trip is back" pop-up. Press Save: pop-up "Saved", and a row appears in `saved_itineraries`. Press Generate again: the button says "Save this itinerary", not "Saved".
+7. Profile → View: the trip opens on `/plan` with a greyed-out "Saved" button, and no new row appears in `saved_itineraries`.
 8. Google sign-in and password reset return to the Vercel URL.
 9. Home, Destinations, Food, Events look as before; Culture's Arabic is in Tajawal.
 10. Phone width: nothing scrolls sideways.
