@@ -1,6 +1,7 @@
 -- 2026-12-15_seed-local-businesses.sql
 --
--- What it does: adds the first 12 real businesses to local_businesses.
+-- What it does: adds the first 14 places to local_businesses: 13
+-- businesses, with Emmawash's two branches as one row each.
 --
 -- Where they come from: the rows marked "Researched" in the Leads sheet
 --   https://claude.ai/artifact/PEpeHzziNoMb62WyU8mbDg
@@ -16,11 +17,14 @@
 -- READ BEFORE YOU RUN:
 -- - story, why_visit and hours_note are drafts written from those sources.
 --   Change any wording you want, here or later with an UPDATE.
--- - TODO (Nihal): typical_spend_bd is NULL on purpose for all 12: no
---   source gave a spend figure, and we don't guess. Coordinates are set only
---   for Emmawash, from the map pin Nihal sent; the rest are NULL.
--- - Danet Altawawish, Emmawash and Apple Restaurant were added after Nihal
---   confirmed them (map pins, "still open") on 15 Dec.
+-- - TODO (Nihal): typical_spend_bd is NULL on purpose for all 14. Google
+--   gives a range per person (BHD 1-5 for Emmawash and Tamiya World), not
+--   one figure, and we don't pick a number for you. Coordinates are set for
+--   the two Emmawash branches and Tamiya World, from the map pins and plus
+--   codes Nihal sent; the rest are NULL.
+-- - Danet Altawawish, Emmawash, Apple Restaurant and Tamiya World were
+--   added after Nihal confirmed them (map pins, screenshots, "still open")
+--   on 15 Dec.
 -- - Rows go in with verified = true, so the public read policy
 --   ("verified AND active") lets visitors see them. Nothing in the app
 --   reads this table yet (roadmap item 2 does that).
@@ -146,15 +150,37 @@ from (values
     'Opens 7am daily.'
   ),
   (
-    'Emmawash',
+    'Emmawash (Abu Saiba)',
     'food',
     'Abu Saiba',
-    'Budaiya Highway, Abu Saiba (second branch in Hamala)',
+    'Building 155, Road 6905, Block 469, Abu Saiba',
     26.2185846,
     50.5103032,
-    'A no-frills Bahraini breakfast restaurant. Its main branch is on Budaiya Highway in Abu Saiba, with a second in Hamala.',
+    'A no-frills Bahraini breakfast restaurant on Budaiya Highway in Abu Saiba, the main branch of two.',
     'Bahraini breakfast staples: chicken liver, kheema, lentils and fresh bread, plus balaleet and potato with egg.',
-    'Mornings, from about 6am to 1pm.'
+    'Mornings, from 6am.'
+  ),
+  (
+    'Emmawash (Hamala)',
+    'food',
+    'Hamala',
+    'Road 90, Block 1014, Hamala',
+    26.145938,
+    50.490313,
+    'The Hamala branch of Emmawash, a no-frills Bahraini breakfast restaurant.',
+    'Bahraini breakfast staples: chicken liver, kheema, lentils and fresh bread, plus balaleet and potato with egg.',
+    'Mornings, from 6am.'
+  ),
+  (
+    'Tamiya World',
+    'food',
+    'Manama',
+    'Road 1413, Block 314, Manama',
+    26.229062,
+    50.578937,
+    'A tamiya (falafel) sandwich shop in central Manama, open from the late afternoon.',
+    'Falafel sandwiches for well under a dinar, to eat in or take away.',
+    'Opens 5pm.'
   ),
   (
     'Apple Restaurant',
@@ -174,8 +200,9 @@ where not exists (
 
 commit;
 
--- Check: 12 rows on the first run, still 12 if you run the file again.
--- If you already ran the 9-row version, this adds only the 3 new ones.
+-- Check: 14 rows on the first run, still 14 if you run the file again.
+-- If you already ran an earlier version that had a single 'Emmawash' row,
+-- delete that row first or it stays as a duplicate of the two branches.
 select name, category, area, verified, active
 from public.local_businesses
 order by category, name;
