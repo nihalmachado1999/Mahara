@@ -57,10 +57,21 @@ mean a page that promises something nobody has agreed to.
 
 - [ ] **Test everything against the real backend.** Use the 11-step
       checklist in `PROJECT_HANDOFF.md` section 7, on the Vercel preview.
+      15 Dec: the planner works against the real backend on the preview.
+      Login and saving not tested yet (the sign-up email never arrived).
+- [ ] **Auth emails.** Supabase's built-in email only delivers to members
+      of the Supabase organization, at about 2 emails an hour. Sign-up
+      confirmation and password reset won't reach anyone else. Before the
+      pitch: set up custom SMTP (a free email provider) in Supabase, or turn
+      off "Confirm email" until then. Also set Supabase's Site URL to the
+      production URL so email links stop pointing at the wrong site.
 - [ ] **Merge the working branch into `main`** once it passes. Production
       builds from `main`.
-- [ ] **Hero video.** `Home.jsx` still points at the dead Pexels link. Own
-      footage goes in `public/videos/bahrain-hero.mp4`.
+- [ ] **Hero video.** The code is ready (15 Dec): put your own footage at
+      `public/videos/bahrain-hero.mp4` and it plays, no code change. Until
+      then the hero shows the sunset gradient. Keep it a short muted loop:
+      H.264 MP4, 1080p, about 15–30 seconds, under 10 MB, because it goes
+      into the repo and every visitor downloads it.
 - [ ] **7 placeholder photos:** Hawar Islands, the museum, Amwaj, A'ali,
       Riffa, F1 Bahrain GP, National Day. Some placeholders use
       blue/teal/purple gradients, which break the palette.
@@ -69,7 +80,7 @@ mean a page that promises something nobody has agreed to.
 - [ ] **Terms of Service and Privacy Policy.** Sign-up makes people agree to
       documents that don't exist. Write short real ones, or remove the
       checkbox.
-- [ ] **Brand name.** The nav logo says "Bahrain"; the app is "Mahara".
+- [x] **Brand name.** Nav and Login logos say "Mahara" (15 Dec).
 - [ ] **Stock phrase.** "Discover the beauty of Bahrain" is in `index.html`
       and the PWA manifest (`vite.config.js`). Banned by DESIGN_RULES §7.
 - [ ] **Dead links** (`href="#"`): "Discover More" (Destinations), "View" and
