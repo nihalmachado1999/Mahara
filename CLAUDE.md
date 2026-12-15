@@ -66,9 +66,14 @@ unless I say otherwise.
 
 ## Supabase gotchas (each of these has bitten me)
 
-- New tables are not auto-exposed. Every new table needs RLS on, policies,
-  and explicit GRANTs. A missing grant fails silently with "permission
-  denied for table".
+- Grants have bitten me both ways. With "auto-expose" off, a new table had
+  no grants and failed silently with "permission denied for table". I
+  switched auto-expose back on, so now a new table gets EVERY privilege for
+  anon and authenticated, and RLS is the only lock. For every new table:
+  RLS on, policies, then `revoke all ... from anon, authenticated` and
+  grant back only what's needed (template in supabase/sql/README.md).
+- What's actually live is in supabase/sql/0000-00-00_live-schema-snapshot.sql.
+  Read it before writing SQL that touches an existing table.
 - `check_rate_limit` fails open. If its grant breaks, nothing errors and
   rate limiting just stops working.
 - The anon key is the `sb_publishable_` format, not a JWT. Every edge

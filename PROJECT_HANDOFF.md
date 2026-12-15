@@ -83,13 +83,14 @@ instructions).
 
 ### Database objects the code relies on
 
-These were created by hand in the Supabase dashboard. Their SQL is **not
-in the repo yet**. `supabase/sql/` exists for it: run
-`supabase/sql/export-live-schema.sql` in the SQL Editor and save the result
-there (see `supabase/sql/README.md`):
+These were created by hand in the Supabase dashboard. What's live was
+recorded on 15 Dec 2026 in `supabase/sql/0000-00-00_live-schema-snapshot.sql`
+(tables, columns, policies, grants, functions):
 
-- Table `saved_itineraries` (`id`, `user_id`, `itinerary` JSON, `created_at`). Needs Row Level Security so users only see their own rows.
-- Function `check_rate_limit(p_key, p_limit, p_window_seconds)` used by the edge functions. If it is missing, rate limiting silently turns off.
+- Table `saved_itineraries` (`id`, `user_id`, `itinerary` JSON, `created_at`). RLS on; users can only select, insert, update and delete their own rows.
+- Table `rate_limits` and function `check_rate_limit(p_key, p_limit, p_window_seconds)`, called by the edge functions as `service_role`. If they break, rate limiting silently turns off.
+- Table `local_businesses` (roadmap item 1). Exists, but no code uses it yet. Run `supabase/sql/2026-12-15_tighten-local-businesses-grants.sql` to take away visitors' write privileges.
+- `chat_logs`, `knowledge_base` and `match_documents` are in the same database but are **not used by Mahara**. Owner to say which project they belong to.
 
 ## 4. Design rules (summary of `DESIGN_RULES.md`)
 
@@ -195,7 +196,7 @@ closed; no sideways scroll at 375px on every page.
 
 ### Engineering gaps
 
-- The live SQL for `saved_itineraries`, its policies and `check_rate_limit` isn't in `supabase/sql/` yet (export query is there). Check in the export whether `check_rate_limit` can be executed by `PUBLIC` or `anon`; `supabase/sql/README.md` has the fix.
+- Live schema snapshot is in `supabase/sql/` (15 Dec 2026), but the original `CREATE TABLE` statements are not; the snapshot records their shape.
 - No automated tests in the repo.
 - JS bundle is 635 kB (no code splitting).
 - Supabase GitHub integration is not connected (optional).
