@@ -9,7 +9,7 @@
 }
 
 html {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-body);
   color: #1A1410;
   background-color: #FAF6EF;
   scroll-behavior: smooth;
@@ -35,8 +35,31 @@ html {
   --font-heading: 'Plus Jakarta Sans', sans-serif;
   --font-body: 'DM Sans', system-ui, sans-serif;
   --font-label: 'Space Grotesk', sans-serif;
+  --font-arabic: 'Tajawal', sans-serif;
   --pad-x: clamp(1.5rem, 5vw, 4.5rem);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* The same palette as channel triplets, so alpha variants never need a
+     hex or rgba literal: rgba(var(--ink-rgb), .12). Not new colours. */
+  --ink-rgb: 26, 20, 16;
+  --cream-rgb: 250, 246, 239;
+  --crimson-rgb: 155, 27, 48;
+  --gold-rgb: 184, 146, 74;
+  --white-rgb: 255, 255, 255;
+  --line: rgba(var(--ink-rgb), 0.12);
+  --line-soft: rgba(var(--ink-rgb), 0.08);
+
+  --radius: 8px;
+  --radius-pill: 100px;
+  --nav-h: 72px;
+  --tap: 44px;
+}
+
+/* Arabic script always sets in Tajawal (DESIGN_RULES §2). Mark it up with
+   lang="ar" dir="rtl". */
+:lang(ar) {
+  font-family: var(--font-arabic);
+  font-style: normal;
 }
 
 /* ============ SADU PATTERN — signature divider ============

@@ -1,0 +1,146 @@
+# Mahara roadmap
+
+Rebuilt on 15 Dec 2026. The October original was never committed to the
+repo. The build order below is the one Nihal set in November. If the
+October file turns up, compare it with this one and keep whichever is
+more complete.
+
+Status was checked against the code on branch
+`claude/mahara-ui-ux-upgrade-6iblhx`, and against the live database
+export, on 15 Dec 2026.
+
+---
+
+## The core idea
+
+Tourists and residents share **one table of real, independent Bahraini
+businesses**, seen through two lenses:
+
+- **Tourists** get those businesses woven into their AI itinerary, with a
+  visible running total of how much of their trip money goes to them.
+- **Residents** help build and curate the list, and get quiet, credited
+  recognition for it. No points, streaks or badges.
+
+Every business in the table is real and personally vouched for by Nihal.
+Nobody (human or AI) invents a business, a review, a price or a fact.
+
+---
+
+## 1. Build order (features)
+
+Build in this order. Don't start a later item to avoid an earlier one.
+
+| # | Feature | What it means | Status |
+| --- | --- | --- | --- |
+| 1 | `local_businesses` table | Postgres table of real, independent Bahraini businesses. RLS: the public can read only rows that are verified and active. Explicit GRANTs. A 4-step verification script proves the security works. Needs 8–10 businesses to start. | **Table exists in the live database** (found in the 15 Dec export; its shape is in `supabase/sql/0000-00-00_live-schema-snapshot.sql`). Read policy for verified + active rows is in place. Visitors' write privileges removed 15 Dec (`supabase/sql/2026-12-15_tighten-local-businesses-grants.sql`, run). **The table is empty: 0 rows (checked 15 Dec).** Not used by any code yet. **Next step is not code: the list of 8–10 real businesses.** |
+| 2 | Spotlight in itineraries | `generate-itinerary`, `replan-day` and `swap-activity` include verified businesses where they fit, plus a visible "X of Y BD supports independent Bahraini businesses" total, computed on the server. | Waits on 1 |
+| 3 | "Explore Bahrain" checklist (residents) | Residents tick off places around Bahrain they've been to. | Not started |
+| 4 | Suggest a business + local tips (residents) | Residents suggest a business for the spotlight, credited as "Suggested by a local" once verified. Residents can add short tips to existing spotlight entries. Recognition stays understated. | Waits on 1 |
+| 5 | Saved places (heart) | The heart on Destinations is saved to the user's account. | The heart toggles today, but **nothing is stored**: it resets on reload. |
+| 6 | Accessibility-aware planning | Wheelchair, sensory, hearing and visual needs as planner options, added to the itinerary prompt the same way heat, causeway and Ramadan context are. | Not started |
+| 7 | Settings tab | Account and app settings in Profile. | Not started |
+| 8 | Delete account | Last, and carefully: removes the user and everything they own. Deleting a Supabase user needs the service-role key, so it must run in an edge function, never in the browser. | Not started |
+
+## 2. Needs real-world groundwork before any code
+
+Don't code these until the agreement exists. Building them first would
+mean a page that promises something nobody has agreed to.
+
+- **Rotary give-back channel.** Round-up-and-donate to a named, current
+  Rotary Bahrain project. Needs Rotary's agreement and a real project.
+- **Business incentive loop.** Businesses offer something back to residents
+  who contribute. Needs businesses that agree to it.
+
+---
+
+## 3. Before the pitch (not features, but the app isn't ready without them)
+
+- [x] **Test everything against the real backend** (15 Dec, Vercel
+      preview): planner, swap, replan, undo, login, saving and the Profile
+      list all work. Still to test after production is live: sign-up email,
+      password reset, Google sign-in.
+- [ ] **Auth emails.** Supabase's built-in email only delivers to members
+      of the Supabase organization, at about 2 emails an hour. Sign-up
+      confirmation and password reset won't reach anyone else. Before the
+      pitch: set up custom SMTP (a free email provider) in Supabase, or turn
+      off "Confirm email" until then. Also set Supabase's Site URL to the
+      production URL so email links stop pointing at the wrong site.
+- [ ] **Merge the working branch into `main`** once it passes. Production
+      builds from `main`.
+- [ ] **Hero video.** The code is ready (15 Dec): put your own footage at
+      `public/videos/bahrain-hero.mp4` and it plays, no code change. Until
+      then the hero shows the sunset gradient. Keep it a short muted loop:
+      H.264 MP4, 1080p, about 15–30 seconds, under 10 MB, because it goes
+      into the repo and every visitor downloads it.
+- [ ] **7 placeholder photos:** Hawar Islands, the museum, Amwaj, A'ali,
+      Riffa, F1 Bahrain GP, National Day. Some placeholders use
+      blue/teal/purple gradients, which break the palette.
+- [ ] **Google sign-in.** Set up in Google Cloud and Supabase, and add the
+      Vercel URL to Supabase's redirect URLs.
+- [ ] **Terms of Service and Privacy Policy.** Sign-up makes people agree to
+      documents that don't exist. Write short real ones, or remove the
+      checkbox.
+- [x] **Brand name.** Nav and Login logos say "Mahara" (15 Dec).
+- [ ] **Stock phrase.** "Discover the beauty of Bahrain" is in `index.html`
+      and the PWA manifest (`vite.config.js`). Banned by DESIGN_RULES §7.
+- [ ] **Dead links** (`href="#"`): "Discover More" (Destinations), "View" and
+      "Open Delivery Apps" (Food), "Details" (Events), "Saved Places" and
+      "My Itineraries" (Footer). Remove each one or point it somewhere real.
+      "My Itineraries" can go to `/profile` now.
+- [ ] **No 404 page.** An unknown URL shows an empty page between nav and
+      footer.
+- [ ] **Rate limiting.** Run the 429 test. The export showed the setup is
+      right: the edge functions call `check_rate_limit` as `service_role`,
+      and visitors can't call it usefully.
+- [x] **Back up the live SQL.** Snapshot taken 15 Dec 2026 in
+      `supabase/sql/0000-00-00_live-schema-snapshot.sql`.
+- [x] **Run `2026-12-15_tighten-local-businesses-grants.sql`** (done 15 Dec).
+- [x] **Vercel environment variables** (15 Dec). `VITE_SUPABASE_URL` and
+      `VITE_SUPABASE_ANON_KEY` are set as Config for all environments.
+      Without them a build shows a blank cream page ("supabaseUrl is
+      required." in the console).
+
+## 4. Design polish (after the roadmap is further along)
+
+Full detail in `DESIGN_UPSCALE_PLAN.md`:
+
+- Phase 1: use the shared components on Profile, Login, Pearling Path,
+  Stories, Nav, InstallPrompt and the card links.
+- Phase 2: design-rule violations (hard-coded colours, 6px corners, gold
+  text on cream, off-palette colours, character icons, narrow columns).
+- Phase 4: React Router links plus scroll-to-top, keyboard focus, 44px tap
+  targets, reduced motion everywhere, mobile menu, 375px width.
+
+## 5. Parked (decided, not forgotten)
+
+- **Saved trips stay in sync.** Replanning a saved trip uses the form's
+  current preferences instead of the trip's own, and changes made after
+  saving are never written back. One feature, not on the build order yet.
+- **ElevenLabs voice** for the Pearling Path audio guide (browser
+  text-to-speech for now).
+- **Automatic replanning** when the weather or schedule drifts (manual
+  Replan button for now).
+- **AI chatbot** (Nihal's plan: build and train it in Google Colab, with
+  an ablation study). Its tables already exist in the live database:
+  `chat_logs`, `knowledge_base` (pgvector, 1536-dimension embeddings) and
+  the `match_documents` function. Nothing in the app uses them yet. When
+  it's built: `authenticated` has no INSERT/SELECT grant on `chat_logs`
+  and `anon` has no SELECT on `knowledge_base`, so browser calls will fail
+  with "permission denied" until grants match the policies. Not on the
+  build order: add it there before starting, and decide where it goes
+  relative to items 1–8.
+- **Engineering:** no automated tests in the repo; the JS bundle is 635 kB
+  with no code splitting.
+
+## 6. Not on the roadmap: decide before anyone builds these
+
+Each of these looks small and isn't. If a request touches one, stop and
+ask whether it is being added to this file first.
+
+- **Nav search button and "EN" language pill.** Both are decoration today.
+  Search needs an index of every page. Arabic means translating every page
+  and a right-to-left layout.
+- **Detail pages** behind the dead links above (a page per destination,
+  restaurant and event).
+- **Stories page.** It's "Coming soon", yet the nav ("Stories & Guides"),
+  the footer and Home's story cards all link to it.

@@ -66,7 +66,7 @@ function DesktopDropdown({ label, items, isActive }) {
       {open && (
         <div className="nav__dropdown-panel">
           {items.map((item) => (
-            
+            <a
               key={item.to}
               href={item.to}
               className="nav__dropdown-item"
@@ -172,7 +172,7 @@ export default function Nav() {
       `}</style>
 
       <nav className="nav">
-        <a href="/" className="nav__logo">Bah<span>rain</span></a>
+        <a href="/" className="nav__logo">Mah<span>ara</span></a>
 
         <ul className="nav__links">
           <DesktopDropdown label="Destinations" items={DESTINATIONS_MENU} isActive={isDestinationsActive} />
