@@ -142,10 +142,10 @@ from (values
     'Danet Altawawish',
     'food',
     'Manama Souq',
-    'Near Manama Souq, Manama',
+    'Manama Souq, a short walk south of Bab Al Bahrain',
     null::double precision,
     null::double precision,
-    'A traditional Bahraini restaurant and café by Manama Souq, its walls hung with old photos and antiques.',
+    'A traditional Bahraini restaurant and café in Manama Souq, its walls hung with old photos and antiques.',
     'Bahraini breakfast and grills at fair prices. Reviewers single out the kebabs and the mahyawa with cheese bread.',
     'Opens 7am daily.'
   ),
