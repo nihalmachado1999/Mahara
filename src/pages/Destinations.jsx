@@ -1,11 +1,15 @@
 import { useState, useMemo } from "react";
 import { useScrollEffects } from "../hooks/useScrollEffects";
 import { useExploredPlaces } from "../hooks/useExploredPlaces";
+import { useSavedPlaces } from "../hooks/useSavedPlaces";
 import { PLACES } from "../data/places";
 import PageHeader from "../components/ui/PageHeader";
 import EmptyState from "../components/ui/EmptyState";
 import TextLink from "../components/ui/TextLink";
+import Toast from "../components/ui/Toast";
+import { useToast } from "../components/ui/useToast";
 import BeenThereToggle from "../components/explore/BeenThereToggle";
+import SaveHeart from "../components/saved/SaveHeart";
 
 /* ---------------------------------------------------------------
    Destinations — converted from destinations.html. Same layout,
@@ -42,15 +46,15 @@ function ArrowIcon() {
 function SearchIcon() {
   return <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" strokeWidth="1.4" /><path d="M11 11l3.5 3.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>;
 }
-function HeartIcon() {
-  return <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-4.5-9.5-9C.5 8 2 4 6 4c2 0 4 1.2 6 4 2-2.8 4-4 6-4 4 0 5.5 4 3.5 8-2.5 4.5-9.5 9-9.5 9z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>;
-}
-
 export default function Destinations() {
   const [activeFilter, setActiveFilter] = useState("all");
   const [query, setQuery] = useState("");
-  const [saved, setSaved] = useState(new Set());
   const explore = useExploredPlaces();
+  // Roadmap item 5: the heart saves to the account. Visitors who aren't
+  // logged in get a note pointing them to Log in instead.
+  const saves = useSavedPlaces();
+  const heartWorks = saves.status === "ready" || saves.status === "logged-out";
+  const { toast, showToast, dismissToast } = useToast();
   const exploredCount = PLACES.filter((p) => explore.explored.has(p.id)).length;
 
   const filtered = useMemo(() => {
@@ -63,11 +67,14 @@ export default function Destinations() {
 
   useScrollEffects([filtered]);
 
-  function toggleSave(id) {
-    setSaved((prev) => {
-      const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
-      return next;
+  function handleHeart(id) {
+    if (saves.status === "ready") {
+      saves.toggle(id);
+      return;
+    }
+    showToast({
+      message: "Log in to save places to your account.",
+      link: { label: "Log in", to: "/login" },
     });
   }
 
@@ -99,7 +106,7 @@ export default function Destinations() {
         .place-card__badge { position:absolute; top: .85rem; left: .85rem; z-index: 3; background: rgba(26,20,16,.55); backdrop-filter: blur(6px); color: var(--cream); font-family: var(--font-label); font-size: .58rem; font-weight: 600; letter-spacing: .15em; text-transform:uppercase; padding: .35rem .7rem; border-radius: 6px; }
         .place-card__save { position:absolute; top: .85rem; right: .85rem; z-index: 3; width: 32px; height: 32px; border-radius: 50%; background: rgba(26,20,16,.45); backdrop-filter: blur(6px); display:flex; align-items:center; justify-content:center; color: var(--cream); transition: background .25s, color .25s; }
         .place-card__save:hover { background: var(--crimson); }
-        .place-card__save.saved { color: var(--crimson); background: var(--cream); }
+        .place-card__save.is-on { color: var(--crimson); background: var(--cream); }
         .place-card__tag { font-family: var(--font-label); font-size: .6rem; font-weight: 600; letter-spacing: .2em; text-transform:uppercase; color: var(--crimson); display:flex; align-items:center; gap:.4rem; margin-bottom:.4rem; }
         .place-card__tag::before { content:''; width:12px; height:1px; background:var(--crimson); }
         .place-card__title { font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; color: var(--ink); margin-bottom: .35rem; letter-spacing: -.01em; }
@@ -165,6 +172,11 @@ export default function Destinations() {
       </div>
 
       <section className="dest-grid-section">
+        {saves.error && (
+          <p className="ui-field__error dest-explore" role="alert">
+            {saves.error}
+          </p>
+        )}
         {explore.status === "logged-out" && (
           <p className="explore-note dest-explore">
             Live in Bahrain? <TextLink href="/login" arrow={false}>Log in</TextLink> to tick off the places
@@ -174,8 +186,8 @@ export default function Destinations() {
         {explore.status === "ready" && (
           <div className="dest-explore">
             <p className="explore-note">
-              You've been to <b>{exploredCount}</b> of {PLACES.length} places. Your checklist is on
-              your <TextLink href="/profile" arrow={false}>profile</TextLink>.
+              You've been to <b>{exploredCount}</b> of {PLACES.length} places. Your checklist and saved
+              places are on your <TextLink href="/profile" arrow={false}>profile</TextLink>.
             </p>
             {explore.error && (
               <p className="ui-field__error" role="alert">
@@ -194,14 +206,15 @@ export default function Destinations() {
                 >
                   {p.img && <img src={p.img} alt="" loading="lazy" />}
                   <span className="place-card__badge">{p.badge}</span>
-                  <button
-                    type="button"
-                    className={`place-card__save ${saved.has(p.id) ? "saved" : ""}`}
-                    aria-label="Save place"
-                    onClick={() => toggleSave(p.id)}
-                  >
-                    <HeartIcon />
-                  </button>
+                  {heartWorks && (
+                    <SaveHeart
+                      placeTitle={p.title}
+                      pressed={saves.status === "ready" ? saves.saved.has(p.id) : undefined}
+                      busy={saves.pending.has(p.id)}
+                      onToggle={() => handleHeart(p.id)}
+                      className="place-card__save"
+                    />
+                  )}
                   {p.credit && <span className="photo-credit">{p.credit}</span>}
                 </div>
                 <p className="place-card__tag">{p.tag}</p>
@@ -228,6 +241,7 @@ export default function Destinations() {
           </EmptyState>
         )}
       </section>
+      <Toast toast={toast} onDismiss={dismissToast} />
     </div>
   );
 }
