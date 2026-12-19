@@ -89,7 +89,7 @@ recorded on 15 Dec 2026 in `supabase/sql/0000-00-00_live-schema-snapshot.sql`
 
 - Table `saved_itineraries` (`id`, `user_id`, `itinerary` JSON, `created_at`). RLS on; users can only select, insert, update and delete their own rows.
 - Table `rate_limits` and function `check_rate_limit(p_key, p_limit, p_window_seconds)`, called by the edge functions as `service_role`. If they break, rate limiting silently turns off.
-- Table `local_businesses` (roadmap item 1). Exists but is empty (0 rows on 15 Dec) and no code uses it yet. Visitors' write privileges were removed on 15 Dec.
+- Table `local_businesses` (roadmap item 1). Empty on 15 Dec; `supabase/sql/2026-12-15_seed-local-businesses.sql` adds 14 rows (13 researched businesses; Emmawash's two branches are a row each) once Nihal runs it. No code uses the table yet. Visitors' write privileges were removed on 15 Dec.
 - `chat_logs`, `knowledge_base` and `match_documents` are for a planned AI chatbot (parked; see `MAHARA_ROADMAP.md` section 5). Nothing in the app uses them yet.
 
 ## 4. Design rules (summary of `DESIGN_RULES.md`)
