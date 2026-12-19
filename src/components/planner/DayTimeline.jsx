@@ -97,6 +97,7 @@ export default function DayTimeline({
                         Updated
                       </span>
                     )}
+                    {act.businessId && <span className="planner-stop__local">Independent local business</span>}
                     {typeof act.costEstimate === "number" && (
                       <span className="planner-stop__cost">~{formatBD(act.costEstimate)} BD</span>
                     )}
