@@ -56,3 +56,58 @@ revoke execute on function public.check_rate_limit(text, integer, integer)
 grant execute on function public.check_rate_limit(text, integer, integer)
   to service_role;
 ```
+
+## Reviewing suggestions and tips (roadmap item 4)
+
+Residents' suggestions and tips stay hidden until you review them. Do this
+in the SQL Editor; Table Editor works too for ticking `approved`.
+
+**Waiting suggestions**
+
+```sql
+select id, name, area, category, why, created_at
+from public.business_suggestions
+where status = 'pending'
+order by created_at;
+```
+
+A suggestion goes into the spotlight only if it passes the same four checks
+as every other business (MAHARA_ROADMAP, "The core idea"). Record your
+research in the Leads sheet first, then write the story yourself. To add it
+and credit the resident in one go (fill in every `TODO`):
+
+```sql
+with added as (
+  insert into public.local_businesses
+    (name, category, area, address, story, why_visit, hours_note,
+     verified, verified_at, suggested_by_local)
+  values
+    ('TODO name', 'food', 'TODO area', null, 'TODO story in your words',
+     null, null, true, now(), true)
+  returning id
+)
+update public.business_suggestions
+set status = 'added', business_id = (select id from added)
+where id = 'TODO suggestion id';
+```
+
+Not adding it: `update public.business_suggestions set status = 'declined' where id = 'TODO suggestion id';`
+
+The resident sees the new status on their Profile. Nobody else ever sees
+who suggested what: the public only sees "Suggested by a local".
+
+**Waiting tips**
+
+```sql
+select t.id, b.name as business, t.tip, t.created_at
+from public.business_tips t
+join public.local_businesses b on b.id = t.business_id
+where not t.approved
+order by t.created_at;
+```
+
+Approve: `update public.business_tips set approved = true where id = 'TODO tip id';`
+Reject: `delete from public.business_tips where id = 'TODO tip id';`
+
+An approved tip shows under that business's stop in the planner straight
+away. Each user can have at most 10 suggestions and 10 tips waiting at once.
