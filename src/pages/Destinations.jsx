@@ -1,7 +1,11 @@
 import { useState, useMemo } from "react";
 import { useScrollEffects } from "../hooks/useScrollEffects";
+import { useExploredPlaces } from "../hooks/useExploredPlaces";
+import { PLACES } from "../data/places";
 import PageHeader from "../components/ui/PageHeader";
 import EmptyState from "../components/ui/EmptyState";
+import TextLink from "../components/ui/TextLink";
+import BeenThereToggle from "../components/explore/BeenThereToggle";
 
 /* ---------------------------------------------------------------
    Destinations — converted from destinations.html. Same layout,
@@ -14,22 +18,11 @@ import EmptyState from "../components/ui/EmptyState";
       markup for both but (like the Events tabs) no working JS.
    "Discover More" stays as "#" honestly — no per-destination detail
    page exists yet, so this isn't pretending otherwise.
------------------------------------------------------------------- */
 
-const PLACES = [
-  { id: "fort", cat: ["culture", "nature"], badge: "UNESCO Site", tag: "UNESCO World Heritage", title: "Bahrain Fort", loc: "Karbabad, Northern Governorate", desc: "A 4,000-year-old tell overlooking the Gulf — once the capital of ancient Dilmun, now a quiet ruin with sweeping coastal views.", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Bahrain%20Fort%20March%202015.JPG?width=900", credit: "Martin Falbisoner · CC BY-SA 4.0" },
-  { id: "tree", cat: ["nature"], badge: "Natural Wonder", tag: "Desert Icon", title: "Tree of Life", loc: "Jebel Dukhan, Southern Governorate", desc: "A 400-year-old mesquite standing alone in the desert with no visible water source — still unexplained, still thriving.", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Tree%20of%20Life%20in%20Bahrain.JPG?width=900", credit: "Wikimedia Commons" },
-  { id: "mosque", cat: ["culture"], badge: "Landmark", tag: "Sacred Space", title: "Al-Fateh Grand Mosque", loc: "Juffair, Manama", desc: "One of the world's largest mosques, its fibreglass dome and Austrian chandeliers open to visitors of every faith.", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Grand%20mosque%20in%20Bahrain.jpg?width=900", credit: "Wikimedia Commons" },
-  { id: "souq", cat: ["shopping", "culture", "food"], badge: "Heritage Market", tag: "Living Market", title: "Manama Souq", loc: "Bab Al Bahrain, Manama", desc: "Spice alleys, gold shops, and tailors behind a 1949 gateway — Haji's Café still serves the same breakfast it has since the '50s.", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Manama%20Bab%20al-Bahrain%20Souq%201.jpg?width=900", credit: "CC BY-SA 4.0" },
-  { id: "manama", cat: ["culture", "shopping"], badge: "Capital City", tag: "Capital City", title: "Manama", loc: "Capital Governorate", desc: "Glass towers rise where pearl merchants once weighed their catch — rooftop cafés and a waterfront made for evening walks.", img: "https://images.pexels.com/photos/11647418/pexels-photo-11647418.jpeg?auto=compress&cs=tinysrgb&w=900", credit: "YOUSIF · Pexels" },
-  { id: "hawar", cat: ["nature", "islands"], badge: "Island Escape", tag: "Marine Reserve", title: "Hawar Islands", loc: "Near Qatari border", desc: "A remote archipelago where dugongs graze and flamingos turn the shallows pink each winter.", scene: "scene-hawar" },
-  { id: "museum", cat: ["culture"], badge: "Museum", tag: "Largest in Bahrain", title: "Bahrain National Museum", loc: "Manama Corniche", desc: "Dilmun burial artefacts, pearling history, and traditional life exhibits — start here before exploring the island.", scene: "scene-museum" },
-  { id: "amwaj", cat: ["nature", "islands", "food"], badge: "Beach & Marina", tag: "Man-Made Islands", title: "Amwaj Islands", loc: "Muharraq Governorate", desc: "Waterfront dining, beach clubs, and a marina lined with yachts — Bahrain's most relaxed evening out.", scene: "scene-amwaj" },
-  { id: "aali", cat: ["culture"], badge: "UNESCO Site", tag: "Ancient Dilmun", title: "A'ali Burial Mounds", loc: "A'ali Village", desc: "One of the world's largest prehistoric cemeteries — thousands of ancient burial mounds dot this quiet village.", scene: "scene-aali" },
-  { id: "riffa", cat: ["culture"], badge: "Historic Fort", tag: "19th Century", title: "Riffa Fort", loc: "East Riffa", desc: "Built in 1812 overlooking the Hunainiya Valley, this restored fort hosts cultural events and sweeping valley views.", scene: "scene-riffa" },
-  { id: "muharraq", cat: ["culture", "food", "shopping"], badge: "UNESCO Pearl Path", tag: "Old Capital", title: "Muharraq Old Town", loc: "Muharraq Island", desc: "Coral-stone merchant houses and lantern-lit alleys along the historic Pearling Path — Bahrain's first capital.", scene: "scene-souq2" },
-  { id: "bic", cat: ["culture"], badge: "F1 Circuit", tag: "Motorsport", title: "Bahrain International Circuit", loc: "Sakhir", desc: "Home of the Gulf's only Formula 1 night race — desert karting and track days run year-round.", gradient: "linear-gradient(155deg, #1A1410 0%, #3A1418 40%, #6E1322 75%, #9B1B30 100%)" },
-];
+   The 12 places now live in src/data/places.js (Profile's Explore
+   Bahrain checklist uses them too). Logged-in users get a "Been
+   there" toggle on each card (roadmap item 3).
+------------------------------------------------------------------ */
 
 const FILTERS = [
   { id: "all", label: "All", icon: <path d="M4 12l8 8 8-8M4 12l8-8 8 8" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /> },
@@ -57,6 +50,8 @@ export default function Destinations() {
   const [activeFilter, setActiveFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [saved, setSaved] = useState(new Set());
+  const explore = useExploredPlaces();
+  const exploredCount = PLACES.filter((p) => explore.explored.has(p.id)).length;
 
   const filtered = useMemo(() => {
     return PLACES.filter((p) => {
@@ -112,6 +107,9 @@ export default function Destinations() {
         .place-card__desc { font-size: .82rem; font-weight: 300; color: var(--ink-soft); line-height: 1.6; margin-bottom: .7rem; flex:1; }
         .place-card__link { font-family: var(--font-label); font-size: .64rem; font-weight: 600; letter-spacing: .14em; text-transform:uppercase; color: var(--crimson); display:inline-flex; align-items:center; gap:.4rem; align-self: flex-start; border-bottom: 1px solid rgba(155,27,48,.25); padding-bottom: 2px; transition: gap .3s var(--ease), border-color .3s; }
         .place-card:hover .place-card__link { gap: .75rem; border-color: var(--crimson); }
+        .place-card__foot { display:flex; align-items:center; justify-content:space-between; gap: .5rem 1rem; flex-wrap: wrap; }
+        .place-card__foot .place-card__link { align-self: center; }
+        .dest-explore { margin-bottom: 1.75rem; }
         @media (max-width: 1100px) { .dest-grid { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 640px) { .dest-grid { grid-template-columns: 1fr; } }
 
@@ -167,6 +165,25 @@ export default function Destinations() {
       </div>
 
       <section className="dest-grid-section">
+        {explore.status === "logged-out" && (
+          <p className="explore-note dest-explore">
+            Live in Bahrain? <TextLink href="/login" arrow={false}>Log in</TextLink> to tick off the places
+            you've been.
+          </p>
+        )}
+        {explore.status === "ready" && (
+          <div className="dest-explore">
+            <p className="explore-note">
+              You've been to <b>{exploredCount}</b> of {PLACES.length} places. Your checklist is on
+              your <TextLink href="/profile" arrow={false}>profile</TextLink>.
+            </p>
+            {explore.error && (
+              <p className="ui-field__error" role="alert">
+                {explore.error}
+              </p>
+            )}
+          </div>
+        )}
         {filtered.length > 0 ? (
           <div className="dest-grid">
             {filtered.map((p, i) => (
@@ -191,7 +208,17 @@ export default function Destinations() {
                 <h3 className="place-card__title">{p.title}</h3>
                 <p className="place-card__loc"><PinIcon /> {p.loc}</p>
                 <p className="place-card__desc">{p.desc}</p>
-                <a href="#" className="place-card__link">Discover More <ArrowIcon /></a>
+                <div className="place-card__foot">
+                  <a href="#" className="place-card__link">Discover More <ArrowIcon /></a>
+                  {explore.status === "ready" && (
+                    <BeenThereToggle
+                      placeTitle={p.title}
+                      pressed={explore.explored.has(p.id)}
+                      busy={explore.pending.has(p.id)}
+                      onToggle={() => explore.toggle(p.id)}
+                    />
+                  )}
+                </div>
               </article>
             ))}
           </div>

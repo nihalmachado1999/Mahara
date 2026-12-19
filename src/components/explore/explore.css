@@ -1,0 +1,128 @@
+/* ---------------------------------------------------------------
+   Explore Bahrain checklist (roadmap item 3). Design-system
+   variables only; 8px corners; the pearl matches the planner's
+   .planner-stop__check.
+------------------------------------------------------------------ */
+
+/* ============ "BEEN THERE" TOGGLE ============ */
+.been-there {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: var(--tap);
+  padding: 0 0.25rem;
+  font-family: var(--font-label);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.been-there__pearl {
+  position: relative;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  background: var(--white);
+  border: 1.5px solid var(--crimson);
+  border-radius: 50%;
+  box-shadow: inset -2px -2px 0 rgba(var(--gold-rgb), 0.3);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.been-there__pearl::after {
+  content: "";
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 5px;
+  height: 9px;
+  border: solid var(--cream);
+  border-width: 0 2px 2px 0;
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.been-there:hover { color: var(--ink); }
+.been-there:hover .been-there__pearl { background: var(--crimson-soft); }
+.been-there.is-on { color: var(--crimson); }
+.been-there.is-on .been-there__pearl { background: var(--crimson); box-shadow: none; }
+.been-there.is-on .been-there__pearl::after { opacity: 1; }
+.been-there:focus-visible { outline: 2px solid var(--crimson); outline-offset: 2px; }
+.been-there[aria-busy="true"] { cursor: progress; opacity: 0.6; }
+
+/* ============ ONE-LINE NOTE (Destinations and Profile) ============ */
+.explore-note {
+  max-width: 62ch;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.explore-note b {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  color: var(--crimson);
+}
+
+/* ============ PROFILE CHECKLIST ============ */
+.explore-list { margin-top: 3rem; }
+.explore-list__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.5rem;
+}
+.explore-list__title {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.explore-list__count {
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.explore-list__count b { color: var(--crimson); }
+.explore-list__items {
+  margin-top: 1.25rem;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.explore-list__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.explore-list__place { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.explore-list__name {
+  font-family: var(--font-heading);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.explore-list__loc {
+  font-family: var(--font-label);
+  font-size: 0.66rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .been-there,
+  .been-there__pearl { transition: none; }
+}
