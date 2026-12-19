@@ -2,6 +2,8 @@ import { useState, useRef, useEffect, useId, useCallback } from "react";
 import { useLocation } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
 import { stashPendingTrip, takePendingTrip } from "../lib/pendingTrip";
+import { useAuthUserId } from "../hooks/useAuthUserId";
+import { useSpotlightExtras } from "../hooks/useSpotlightExtras";
 import PlannerForm from "./planner/PlannerForm";
 import PlannerLoading from "./planner/PlannerLoading";
 import DayTabs from "./planner/DayTabs";
@@ -167,6 +169,11 @@ export default function ItineraryPlanner() {
   const [changed, setChanged] = useState(null);
   const changeTimerRef = useRef(null);
   const [focusRequest, setFocusRequest] = useState(null);
+
+  // Roadmap item 4: "Suggested by a local" and approved tips for the
+  // trip's spotlight stops, and who may add a tip. Read-only here.
+  const viewerId = useAuthUserId();
+  const spotlightExtras = useSpotlightExtras(itinerary?.days);
 
   // Latest committed values, for code that runs after an await or from a
   // toast button created during an earlier render.
@@ -754,6 +761,7 @@ export default function ItineraryPlanner() {
                         }}
                         undo={undoByDay[dayIdx] || null}
                         onUndo={handleUndoDay}
+                        spotlight={{ extras: spotlightExtras, userId: viewerId }}
                       />
                     </div>
                   );

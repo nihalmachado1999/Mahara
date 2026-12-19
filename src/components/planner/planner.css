@@ -584,6 +584,46 @@
   background: var(--crimson-soft);
   border-radius: var(--radius);
 }
+/* Roadmap item 4: the business came from a resident's suggestion. */
+.planner-stop__local--credit {
+  color: var(--ink-soft);
+  background: var(--cream-warm);
+}
+/* Roadmap item 4: approved local tips, and the form to add one. Same
+   gold rule as the trip's Tips list below, one size smaller. */
+.planner-stop__tips { margin-top: 0.8rem; }
+.planner-stop__tips-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-family: var(--font-label);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--crimson);
+}
+.planner-stop__tip-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-bottom: 0.55rem;
+  list-style: none;
+}
+.planner-stop__tip {
+  max-width: 62ch;
+  padding-left: 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  border-left: 2px solid var(--gold);
+}
+.planner-stop__tip-thanks {
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.planner-stop__tip-input { min-height: 5.5rem; resize: vertical; }
 .planner-stop__updated {
   display: none;
   padding: 0.2rem 0.45rem;

@@ -2,6 +2,7 @@ import { TimeIcon, PinIcon, UndoIcon } from "./icons";
 import Button from "../ui/Button";
 import TextLink from "../ui/TextLink";
 import FormField from "../ui/FormField";
+import StopTips from "./StopTips";
 
 /* ---------------------------------------------------------------
    One day of the itinerary as a vertical timeline.
@@ -36,6 +37,7 @@ export default function DayTimeline({
   replan,
   undo,
   onUndo,
+  spotlight = { extras: {}, userId: null },
 }) {
   const activities = day.activities || [];
   const doneCount = activities.filter((a) => a.done).length;
@@ -98,6 +100,9 @@ export default function DayTimeline({
                       </span>
                     )}
                     {act.businessId && <span className="planner-stop__local">Independent local business</span>}
+                    {act.businessId && spotlight.extras[act.businessId]?.suggestedByLocal && (
+                      <span className="planner-stop__local planner-stop__local--credit">Suggested by a local</span>
+                    )}
                     {typeof act.costEstimate === "number" && (
                       <span className="planner-stop__cost">~{formatBD(act.costEstimate)} BD</span>
                     )}
@@ -109,6 +114,14 @@ export default function DayTimeline({
                       <PinIcon />
                       {act.location}
                     </p>
+                  )}
+                  {act.businessId && (
+                    <StopTips
+                      businessId={act.businessId}
+                      placeName={act.title}
+                      tips={spotlight.extras[act.businessId]?.tips}
+                      userId={spotlight.userId}
+                    />
                   )}
                 </div>
 

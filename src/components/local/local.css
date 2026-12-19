@@ -1,0 +1,83 @@
+/* ---------------------------------------------------------------
+   Profile: suggest a local business, your suggestions and tips
+   (roadmap item 4). Design-system variables only; 8px corners.
+   Headings and the intro line reuse explore.css.
+------------------------------------------------------------------ */
+
+.local-contrib { margin-top: 3rem; }
+.local-contrib .explore-note { margin-top: 0.5rem; }
+
+.local-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  background: var(--cream-warm);
+  border-radius: var(--radius);
+}
+.local-form .ui-input { background: var(--white); }
+.local-form__wide,
+.local-form__actions { grid-column: 1 / -1; }
+.local-form__why { min-height: 7rem; resize: vertical; }
+.local-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.local-form__actions .explore-note { margin-top: 0; }
+
+.local-contrib__subtitle {
+  margin-top: 2rem;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.local-contrib__list {
+  margin-top: 0.75rem;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.local-contrib__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.local-contrib__tip { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.local-contrib__name {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.local-contrib__quote {
+  font-size: 0.85rem;
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+/* Status tag: same shape as the planner's labels. */
+.local-status {
+  flex-shrink: 0;
+  padding: 0.25rem 0.5rem;
+  font-family: var(--font-label);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: var(--radius);
+}
+.local-status--pending { color: var(--ink-soft); background: var(--cream-warm); }
+.local-status--added { color: var(--crimson-deep); background: var(--crimson-soft); }
+.local-status--declined { color: var(--ink-soft); background: transparent; border: 1px solid var(--line); }
+
+@media (max-width: 640px) {
+  .local-form { grid-template-columns: minmax(0, 1fr); padding: 1rem; }
+  .local-contrib__item { align-items: flex-start; flex-direction: column; gap: 0.4rem; }
+}

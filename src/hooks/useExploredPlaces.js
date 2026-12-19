@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
+import { useAuthUserId } from "./useAuthUserId";
 
 /* ---------------------------------------------------------------
    Roadmap item 3, "Explore Bahrain": which places the logged-in user
@@ -17,36 +18,19 @@ import { supabase } from "../lib/supabaseClient";
    pending:  Set of place ids still being saved.
    error:    message for the last failed save, or "".
 
-   It reads who is logged in the same way Nav does (getSession plus
-   onAuthStateChange) and changes nothing about auth itself. Row
-   security in the database decides whose rows can be read or written;
-   the user_id sent here only has to match it.
+   Who is logged in comes from useAuthUserId. Row security in the
+   database decides whose rows can be read or written; the user_id
+   sent here only has to match it.
 ------------------------------------------------------------------ */
 
 const TABLE = "explored_places";
 
 export function useExploredPlaces() {
-  const [userId, setUserId] = useState(undefined); // undefined = not known yet
+  const userId = useAuthUserId(); // undefined = not known yet, null = logged out
   const [status, setStatus] = useState("loading");
   const [explored, setExplored] = useState(() => new Set());
   const [pending, setPending] = useState(() => new Set());
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    let alive = true;
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (alive) setUserId(session?.user?.id ?? null);
-    });
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (alive) setUserId(session?.user?.id ?? null);
-    });
-    return () => {
-      alive = false;
-      subscription.unsubscribe();
-    };
-  }, []);
 
   useEffect(() => {
     if (userId === undefined) return;
