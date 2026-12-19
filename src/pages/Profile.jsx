@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
 import { hasPendingTrip } from "../lib/pendingTrip";
+import ExploreChecklist from "../components/explore/ExploreChecklist";
 
 function IconTrash() {
   return (
@@ -234,6 +235,8 @@ export default function Profile() {
             })}
           </div>
         )}
+
+        <ExploreChecklist />
       </div>
     </div>
   );
