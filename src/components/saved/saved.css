@@ -1,0 +1,28 @@
+/* ---------------------------------------------------------------
+   Saved places (roadmap item 5). Design-system variables only.
+   The Destinations card styles its own heart (.place-card__save);
+   the shared rules here are the filled heart and the busy state.
+------------------------------------------------------------------ */
+
+.save-heart { cursor: pointer; }
+.save-heart svg path { transition: fill 0.2s; }
+.save-heart.is-on svg path { fill: currentColor; }
+.save-heart:focus-visible { outline: 2px solid var(--crimson); outline-offset: 2px; }
+.save-heart[aria-busy="true"] { cursor: progress; opacity: 0.6; }
+
+/* ============ PROFILE LIST ============ */
+.saved-list { scroll-margin-top: 6rem; }
+.saved-list__heart {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  color: var(--crimson);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: background 0.2s, border-color 0.2s;
+}
+.saved-list__heart:hover { background: var(--crimson-soft); border-color: transparent; }

@@ -46,8 +46,8 @@ export default function Footer() {
           <span className="footer__head">Account</span>
           <ul className="footer__links">
             <li><a href="/login">Log In</a></li>
-            <li><a href="#">Saved Places</a></li>
-            <li><a href="#">My Itineraries</a></li>
+            <li><a href="/profile#saved-places">Saved Places</a></li>
+            <li><a href="/profile">My Itineraries</a></li>
           </ul>
         </div>
       </div>
