@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
 import { hasPendingTrip } from "../lib/pendingTrip";
 import ExploreChecklist from "../components/explore/ExploreChecklist";
+import LocalContributions from "../components/local/LocalContributions";
 
 function IconTrash() {
   return (
@@ -237,6 +238,7 @@ export default function Profile() {
         )}
 
         <ExploreChecklist />
+        <LocalContributions />
       </div>
     </div>
   );
