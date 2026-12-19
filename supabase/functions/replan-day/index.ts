@@ -1,3 +1,10 @@
+import {
+  BUSINESS_ID_FIELD,
+  checkSpotlightActivities,
+  fetchSpotlightBusinesses,
+  spotlightPromptBlock,
+} from "../_shared/spotlight.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -116,7 +123,11 @@ Deno.serve(async (req) => {
       }
     }
 
-    const heatContext = await getBahrainHeatContext();
+    // Both are short reads with their own 3s timeouts, so run them together.
+    const [heatContext, spotlightBusinesses] = await Promise.all([
+      getBahrainHeatContext(),
+      fetchSpotlightBusinesses(),
+    ]);
     console.log("STEP 2B: heat context:", heatContext || "(unavailable)");
 
     async function callGeminiWithRetry(
@@ -190,7 +201,8 @@ Roundabout" under any name — it was demolished in 2011 and the site is not a
 tourist attraction. Never invent a name for it.
 
 Only name specific restaurants, cafes, or monuments if you are confident they
-are real. If unsure, describe the type of venue or neighborhood generally.
+are real, or they are on the list of independent businesses below. If unsure,
+describe the type of venue or neighborhood generally.
 
 costEstimate must be a number in Bahraini Dinar, no currency symbols.
 
@@ -210,6 +222,7 @@ ${heatContext}
 
 Traveler type: ${familyType}. Budget level: ${budget}.
 Interests: ${(interests || []).join(", ")}. Pace: ${pace}.
+${spotlightPromptBlock(spotlightBusinesses)}
 
 Generate a replacement plan for ONLY the remaining part of the day.`;
 
@@ -227,6 +240,7 @@ Generate a replacement plan for ONLY the remaining part of the day.`;
               description: { type: "STRING" },
               location: { type: "STRING" },
               costEstimate: { type: "NUMBER" },
+              businessId: BUSINESS_ID_FIELD,
             },
             required: [
               "time",
@@ -318,6 +332,9 @@ Generate a replacement plan for ONLY the remaining part of the day.`;
       }
       return !blocked;
     });
+
+    // Keep a businessId only where it is real and the activity names it.
+    checkSpotlightActivities(safeActivities, spotlightBusinesses);
 
     console.log(
       "STEP 6: returning",
