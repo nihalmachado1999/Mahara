@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabaseClient";
 import { stashPendingTrip, takePendingTrip } from "../lib/pendingTrip";
 import { useAuthUserId } from "../hooks/useAuthUserId";
 import { useSpotlightExtras } from "../hooks/useSpotlightExtras";
+import { accessNeedsText, cleanAccessNeeds } from "../data/accessNeeds";
 import PlannerForm from "./planner/PlannerForm";
 import PlannerLoading from "./planner/PlannerLoading";
 import DayTabs from "./planner/DayTabs";
@@ -135,6 +136,8 @@ export default function ItineraryPlanner() {
   const [interests, setInterests] = useState([]);
   const [pace, setPace] = useState("balanced");
   const [familyType, setFamilyType] = useState("couple");
+  // Roadmap item 6: ids from src/data/accessNeeds.js, sent with every request.
+  const [accessNeeds, setAccessNeeds] = useState([]);
   const [status, setStatus] = useState("idle");
   const [itinerary, setItinerary] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
@@ -183,7 +186,7 @@ export default function ItineraryPlanner() {
   useEffect(() => {
     itineraryRef.current = itinerary;
     undoRef.current = undoByDay;
-    prefsRef.current = { days, startDate, budgetTier, interests, pace, familyType };
+    prefsRef.current = { days, startDate, budgetTier, interests, pace, familyType, accessNeeds };
   });
 
   // "Log in to save" leaves /plan, which unmounts the planner and loses the
@@ -318,6 +321,9 @@ export default function ItineraryPlanner() {
   useEffect(() => {
     if (location.state?.loadedItinerary) {
       setItinerary(location.state.loadedItinerary);
+      // A saved trip keeps the access needs it was planned with (item 6), so
+      // Replan and Swap keep respecting them. Older trips have none.
+      setAccessNeeds(cleanAccessNeeds(location.state.loadedItinerary.accessNeeds));
       setStatus("success");
       resetResultView("saved");
     }
@@ -343,6 +349,7 @@ export default function ItineraryPlanner() {
     if (Array.isArray(p.interests)) setInterests(p.interests);
     if (p.pace) setPace(p.pace);
     if (p.familyType) setFamilyType(p.familyType);
+    if (Array.isArray(p.accessNeeds)) setAccessNeeds(cleanAccessNeeds(p.accessNeeds));
 
     setItinerary(pending.itinerary);
     setStatus("success");
@@ -383,6 +390,10 @@ export default function ItineraryPlanner() {
     setInterests((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
   };
 
+  const toggleAccessNeed = (id) => {
+    setAccessNeeds((prev) => cleanAccessNeeds(prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
+  };
+
   function toggleActivityDone(dayIdx, aIdx) {
     setItinerary((prev) => {
       if (!prev) return prev;
@@ -421,6 +432,7 @@ export default function ItineraryPlanner() {
       interests,
       pace,
       familyType,
+      accessNeeds,
     };
 
     try {
@@ -498,6 +510,7 @@ export default function ItineraryPlanner() {
       interests,
       pace,
       familyType,
+      accessNeeds,
     };
 
     try {
@@ -563,7 +576,7 @@ export default function ItineraryPlanner() {
     setRawDebug(null);
     requestedDaysRef.current = days;
 
-    const payload = { days, startDate, budget: budgetTier, interests, pace, familyType };
+    const payload = { days, startDate, budget: budgetTier, interests, pace, familyType, accessNeeds };
 
     try {
       if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
@@ -652,6 +665,8 @@ export default function ItineraryPlanner() {
             setFamilyType={setFamilyType}
             interests={interests}
             toggleInterest={toggleInterest}
+            accessNeeds={accessNeeds}
+            toggleAccessNeed={toggleAccessNeed}
             status={status}
             onSubmit={handleSubmit}
           />
@@ -713,6 +728,12 @@ export default function ItineraryPlanner() {
                 <span className="planner-eyebrow">Your itinerary</span>
                 <h2 className="planner-results__title">{itinerary.destination || "Bahrain"}</h2>
                 {itinerary.summary && <p className="planner-results__summary">{itinerary.summary}</p>}
+                {cleanAccessNeeds(itinerary.accessNeeds).length > 0 && (
+                  <p className="planner-results__access">
+                    Planned with {accessNeedsText(cleanAccessNeeds(itinerary.accessNeeds))} needs in mind. Access
+                    details are the AI's best guess, so check with each place before you go.
+                  </p>
+                )}
               </div>
 
               {useTabs && (

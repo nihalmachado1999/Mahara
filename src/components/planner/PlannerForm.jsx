@@ -1,6 +1,7 @@
 import { MinusIcon, PlusIcon } from "./icons";
 import Button from "../ui/Button";
 import FormField, { FieldGroup } from "../ui/FormField";
+import { ACCESS_NEEDS } from "../../data/accessNeeds";
 
 /* The trip form. Presentational only: every value and setter comes from
    ItineraryPlanner, which still owns the state and builds the payload.
@@ -72,6 +73,8 @@ export default function PlannerForm({
   setFamilyType,
   interests,
   toggleInterest,
+  accessNeeds = [],
+  toggleAccessNeed,
   status,
   onSubmit,
 }) {
@@ -126,6 +129,26 @@ export default function PlannerForm({
               className="planner-chip"
               aria-pressed={interests.includes(opt.id)}
               onClick={() => toggleInterest(opt.id)}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </FieldGroup>
+
+      {/* Roadmap item 6. Optional; Replan and Swap use the same choices. */}
+      <FieldGroup
+        legend="Access needs"
+        hint="Optional. Pick any that apply to someone in your group, and the plan favours places that suit them."
+      >
+        <div className="planner-chips">
+          {ACCESS_NEEDS.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              className="planner-chip"
+              aria-pressed={accessNeeds.includes(opt.id)}
+              onClick={() => toggleAccessNeed(opt.id)}
             >
               {opt.label}
             </button>

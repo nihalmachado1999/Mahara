@@ -309,6 +309,17 @@
   line-height: 1.7;
   color: var(--ink-soft);
 }
+/* Roadmap item 6: which access needs the plan used, and that the AI's
+   access details need checking. Gold rule, like the trip's Tips. */
+.planner-results__access {
+  max-width: 62ch;
+  margin-top: 0.9rem;
+  padding-left: 0.9rem;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  border-left: 2px solid var(--gold);
+}
 
 /* ============ DAY TABS — sticky, long trips only ============ */
 .planner-tabs-wrap {
