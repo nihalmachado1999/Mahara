@@ -1,3 +1,10 @@
+import {
+    BUSINESS_ID_FIELD,
+    checkSpotlightActivities,
+    fetchSpotlightBusinesses,
+    spotlightPromptBlock,
+} from "../_shared/spotlight.ts";
+
 const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Headers":
@@ -93,6 +100,8 @@ Deno.serve(async (req) => {
             throw new Error("Missing Gemini API key in Supabase secrets");
         }
 
+        const spotlightBusinesses = await fetchSpotlightBusinesses();
+
         async function callGeminiWithRetry(
             requestBody: unknown,
             timeoutMs: number,
@@ -162,7 +171,8 @@ Roundabout" under any name — it was demolished in 2011 and the site is not a
 tourist attraction. Never invent a name for it.
 
 Only name a specific restaurant, cafe, or monument if you are confident it is
-real. If unsure, describe the type of venue or neighborhood generally.
+real, or it is on the list of independent businesses below. If unsure,
+describe the type of venue or neighborhood generally.
 
 costEstimate must be a number in Bahraini Dinar, no currency symbols.
 
@@ -180,6 +190,7 @@ Reason for the swap: ${reason || "wants something different"}
 
 Traveler type: ${familyType}. Budget level: ${budget}.
 Interests: ${(interests || []).join(", ")}. Pace: ${pace}.
+${spotlightPromptBlock(spotlightBusinesses)}
 
 Suggest ONE replacement activity only.`;
 
@@ -195,6 +206,7 @@ Suggest ONE replacement activity only.`;
                         description: { type: "STRING" },
                         location: { type: "STRING" },
                         costEstimate: { type: "NUMBER" },
+                        businessId: BUSINESS_ID_FIELD,
                     },
                     required: [
                         "time",
@@ -288,6 +300,9 @@ Suggest ONE replacement activity only.`;
                 "The model's suggested replacement referenced a blocked site. Try again.",
             );
         }
+
+        // Keep a businessId only if it is real and the activity names it.
+        checkSpotlightActivities([act], spotlightBusinesses);
 
         console.log("STEP 6: returning replacement activity:", act.title);
 

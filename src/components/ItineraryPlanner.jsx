@@ -87,6 +87,20 @@ function formatBD(amount) {
   return String(parseFloat(amount.toFixed(3)));
 }
 
+// Roadmap item 2. The cost of stops at independent Bahraini businesses: the
+// ones the server checked and left a businessId on. Worked out from the trip
+// as it stands, so it follows every swap, replan and undo the same way the
+// trip total does, without touching their handlers.
+function sumLocalBusinessCost(days) {
+  let total = 0;
+  for (const day of days || []) {
+    for (const act of day.activities || []) {
+      if (act.businessId && typeof act.costEstimate === "number") total += act.costEstimate;
+    }
+  }
+  return total;
+}
+
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
@@ -750,6 +764,12 @@ export default function ItineraryPlanner() {
                 <div className="planner-total">
                   <span className="planner-total__label">Estimated total</span>
                   <span className="planner-total__value">{formatBD(itinerary.totalEstimatedCost)} BD</span>
+                  {sumLocalBusinessCost(itinerary.days) > 0 && (
+                    <p className="planner-total__local">
+                      <b>{formatBD(sumLocalBusinessCost(itinerary.days))}</b> of{" "}
+                      {formatBD(itinerary.totalEstimatedCost)} BD supports independent Bahraini businesses
+                    </p>
+                  )}
                 </div>
               )}
 

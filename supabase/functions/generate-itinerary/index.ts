@@ -1,3 +1,10 @@
+import {
+  BUSINESS_ID_FIELD,
+  checkSpotlightActivities,
+  fetchSpotlightBusinesses,
+  spotlightPromptBlock,
+} from "../_shared/spotlight.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -169,7 +176,11 @@ Deno.serve(async (req) => {
       return notes.join(" ");
     }
 
-    const heatContext = await getBahrainHeatContext();
+    // Both are short reads with their own 3s timeouts, so run them together.
+    const [heatContext, spotlightBusinesses] = await Promise.all([
+      getBahrainHeatContext(),
+      fetchSpotlightBusinesses(),
+    ]);
     console.log(
       "STEP 3B: heat context:",
       heatContext || "(unavailable, skipped)",
@@ -252,8 +263,9 @@ Roundabout" under any name — it was demolished in 2011 and the site (now
 Al Farooq Junction) is not a tourist attraction. Never invent a name for it.
 
 Only name specific restaurants, cafes, or monuments if you are confident they
-are real. If unsure, describe the type of venue or the neighborhood generally
-(e.g. "a cafe in the souq area") instead of inventing a specific name.
+are real, or they are on the list of independent businesses below. If unsure,
+describe the type of venue or the neighborhood generally (e.g. "a cafe in the
+souq area") instead of inventing a specific name.
 
 costEstimate and totalEstimatedCost must be numbers in Bahraini Dinar, no
 currency symbols.`;
@@ -262,7 +274,8 @@ currency symbols.`;
 Traveler type: ${familyType}. Budget level: ${budget}.
 Interests: ${interests.join(", ")}. Pace: ${pace}.
 ${heatContext}
-${causewayRamadanContext}`;
+${causewayRamadanContext}
+${spotlightPromptBlock(spotlightBusinesses)}`;
 
     // Gemini's native structured output — this constrains what the model can
     // generate at the token level, not just a formatting request in the
@@ -290,6 +303,7 @@ ${causewayRamadanContext}`;
                     description: { type: "STRING" },
                     location: { type: "STRING" },
                     costEstimate: { type: "NUMBER" },
+                    businessId: BUSINESS_ID_FIELD,
                   },
                   required: [
                     "time",
@@ -422,6 +436,13 @@ ${causewayRamadanContext}`;
     }
 
     const safeItinerary = sanitizeItinerary(parsedItinerary);
+
+    // Keep a businessId only where it is real and the activity names it.
+    if (Array.isArray(safeItinerary?.days)) {
+      for (const day of safeItinerary.days) {
+        checkSpotlightActivities(day?.activities, spotlightBusinesses);
+      }
+    }
 
     // The model's self-reported totalEstimatedCost isn't reliable — confirmed
     // by a real test where it was off by 73 BD on a 7-day itinerary.
