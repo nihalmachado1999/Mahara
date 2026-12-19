@@ -4,6 +4,7 @@ import {
     fetchSpotlightBusinesses,
     spotlightPromptBlock,
 } from "../_shared/spotlight.ts";
+import { accessPromptBlock, cleanAccessNeeds } from "../_shared/access.ts";
 
 const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
@@ -86,7 +87,10 @@ Deno.serve(async (req) => {
             interests,
             pace,
             familyType,
+            accessNeeds: rawAccessNeeds,
         } = await req.json();
+        // Roadmap item 6: allowlisted ids only; each becomes fixed prompt text.
+        const accessNeeds = cleanAccessNeeds(rawAccessNeeds);
 
         console.log("STEP 2: request body parsed", {
             day,
@@ -190,6 +194,7 @@ Reason for the swap: ${reason || "wants something different"}
 
 Traveler type: ${familyType}. Budget level: ${budget}.
 Interests: ${(interests || []).join(", ")}. Pace: ${pace}.
+${accessPromptBlock(accessNeeds)}
 ${spotlightPromptBlock(spotlightBusinesses)}
 
 Suggest ONE replacement activity only.`;

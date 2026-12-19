@@ -4,6 +4,7 @@ import {
   fetchSpotlightBusinesses,
   spotlightPromptBlock,
 } from "../_shared/spotlight.ts";
+import { accessPromptBlock, cleanAccessNeeds } from "../_shared/access.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -70,8 +71,17 @@ Deno.serve(async (req) => {
       },
     );
   }
-  const { days, startDate, budget, interests, pace, familyType } = await req
-    .json();
+  const {
+    days,
+    startDate,
+    budget,
+    interests,
+    pace,
+    familyType,
+    accessNeeds: rawAccessNeeds,
+  } = await req.json();
+  // Roadmap item 6: allowlisted ids only; each becomes fixed prompt text.
+  const accessNeeds = cleanAccessNeeds(rawAccessNeeds);
   try {
     console.log("STEP 2: request body parsed", {
       days,
@@ -79,6 +89,7 @@ Deno.serve(async (req) => {
       interests,
       pace,
       familyType,
+      accessNeeds,
     });
 
     const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
@@ -275,6 +286,7 @@ Traveler type: ${familyType}. Budget level: ${budget}.
 Interests: ${interests.join(", ")}. Pace: ${pace}.
 ${heatContext}
 ${causewayRamadanContext}
+${accessPromptBlock(accessNeeds)}
 ${spotlightPromptBlock(spotlightBusinesses)}`;
 
     // Gemini's native structured output — this constrains what the model can
@@ -465,6 +477,12 @@ ${spotlightPromptBlock(spotlightBusinesses)}`;
         recalculatedTotal,
       );
       safeItinerary.totalEstimatedCost = recalculatedTotal;
+    }
+
+    // Keep the access needs inside the trip, so a saved trip remembers them
+    // and Replan and Swap still respect them when it's opened again.
+    if (safeItinerary && typeof safeItinerary === "object") {
+      safeItinerary.accessNeeds = accessNeeds;
     }
 
     console.log(
