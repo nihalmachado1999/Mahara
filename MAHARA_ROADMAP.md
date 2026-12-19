@@ -47,7 +47,7 @@ Build in this order. Don't start a later item to avoid an earlier one.
 | 3 | "Explore Bahrain" checklist (residents) | Residents tick off places around Bahrain they've been to. Any logged-in user gets it (the app has no "resident" flag); the copy speaks to residents. Table `explored_places` (one row per user and place; RLS: users read, add and remove only their own rows; anon gets nothing; rows go with the account). The 12 places live in `src/data/places.js`, and their ids are what the table stores, so never rename an id. "Been there" toggle on each Destinations card, "You've been to X of 12" above the grid, and the full checklist with the count on Profile. A count only: no points, streaks or badges. | **Done 19 Dec.** Nihal ran `2026-12-19_create-explored-places.sql` and its security check, merged (PR #7), and confirmed the ticks work. SQL tested beforehand on Postgres 16 with two accounts, one account and a deliberately leaky policy; 24 browser checks with a faked backend. |
 | 4 | Suggest a business + local tips (residents) | Residents suggest a business for the spotlight, credited as "Suggested by a local" once verified. Residents can add short tips to existing spotlight entries. Recognition stays understated. Suggestions (`business_suggestions`) are private to each user; tips (`business_tips`) stay hidden until approved; at most 10 of each waiting per user. The public credit (`local_businesses.suggested_by_local`) never shows a name. Tips show under the planner stop (up to 2); the form and each person's own suggestions and tips, with their status, are on Profile. Nihal approves in the Supabase dashboard (steps in `supabase/sql/README.md`). | **Done 19 Dec.** Nihal ran `2026-12-19_suggestions-and-tips.sql` and its security check, tested suggesting, declining, tipping and approving on the Vercel preview, and merged. SQL tested beforehand on Postgres 16 (18 of 18 with two accounts, 16 plus 2 skipped with one; leaky versions of the policies and triggers were caught); 23 browser checks with a faked backend. |
 | 5 | Saved places (heart) | The heart on Destinations is saved to the user's account. Table `saved_places`, built exactly like `explored_places` (one row per user and place, same place ids; RLS: users read, add and remove only their own rows; anon gets nothing; rows go with the account). Both tables share one hook, `src/hooks/usePlaceList.js`. A filled heart means saved. Visitors who aren't logged in get a note with a Log in link instead of a heart that forgets. "Saved places" list on Profile; the footer's "Saved Places" link goes to it. | **Done 19 Dec.** Nihal ran `2026-12-19_create-saved-places.sql` and its security check, tested on the Vercel preview and merged (PR #9). SQL tested beforehand on Postgres 16 (7 of 7 with two accounts, 5 plus 2 skipped with one; leaky policies and a missing revoke were caught); 24 browser checks with a faked backend, including the item 3 ticks on the shared hook. |
-| 6 | Accessibility-aware planning | Wheelchair, sensory, hearing and visual needs as planner options, added to the itinerary prompt the same way heat, causeway and Ramadan context are. | Not started |
+| 6 | Accessibility-aware planning | Wheelchair, sensory, hearing and visual needs as planner options, added to the itinerary prompt the same way heat, causeway and Ramadan context are. Optional "Access needs" chips in the planner form; the ids (`src/data/accessNeeds.js`, never rename one) go with generate, replan and swap, the one protected change, approved by Nihal on 19 Dec. `supabase/functions/_shared/access.ts` keeps only known ids and turns each into fixed prompt text, plus a rule that Gemini never claims a place is accessible unless certain; the results say access details are the AI's best guess. The needs are kept inside a saved trip and come back when it's opened. | **Built 19 Dec** on branch `claude/accessible-planning`: 8 unit tests (`deno test --allow-env supabase/functions/_shared/`, 18 with spotlight's), 18 browser checks with a faked backend, no new type-check or lint errors in the three functions. **Not live yet:** deploy `generate-itinerary`, `replan-day` and `swap-activity`, test on the Vercel preview, then merge. No SQL. |
 | 7 | Settings tab | Account and app settings in Profile. | Not started |
 | 8 | Delete account | Last, and carefully: removes the user and everything they own. Deleting a Supabase user needs the service-role key, so it must run in an edge function, never in the browser. | Not started |
 
@@ -129,6 +129,8 @@ Full detail in `DESIGN_UPSCALE_PLAN.md`:
 - **Saved trips stay in sync.** Replanning a saved trip uses the form's
   current preferences instead of the trip's own, and changes made after
   saving are never written back. One feature, not on the build order yet.
+  Access needs (item 6) are already kept with the trip; the other
+  preferences aren't.
 - **ElevenLabs voice** for the Pearling Path audio guide (browser
   text-to-speech for now).
 - **Automatic replanning** when the weather or schedule drifts (manual
@@ -142,9 +144,14 @@ Full detail in `DESIGN_UPSCALE_PLAN.md`:
   with "permission denied" until grants match the policies. Not on the
   build order: add it there before starting, and decide where it goes
   relative to items 1–8.
-- **Engineering:** the only automated tests are for the spotlight code
-  (`deno test --allow-env supabase/functions/_shared/spotlight.test.ts`);
-  the JS bundle is 635 kB with no code splitting.
+- **Engineering:** the only automated tests are for the shared edge-function
+  code (`deno test --allow-env supabase/functions/_shared/`); the JS bundle
+  is 635 kB with no code splitting.
+- **Unchecked prompt fields** (found 19 Dec). The three edge functions copy
+  `budget`, `interests`, `pace` and `familyType` from the request straight
+  into the Gemini prompt, so anyone calling the function directly can put
+  their own instructions there. Only `accessNeeds` is allowlisted. Small fix:
+  allowlist the rest the same way. Not on the build order yet.
 
 ## 6. Not on the roadmap: decide before anyone builds these
 
